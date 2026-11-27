@@ -1452,7 +1452,8 @@ function openSong(song, file) {
   rp.snap = rpSnap();   // что было при открытии — закрытие сверяет: поменяли → «Вийти без збереження?»
   const pan = $("rpan"), was = pan.classList.contains("show") && !pan._gl;   // уже открыта (не в анимации закрытия) — без повторной анимации
   pan.style.pointerEvents = ""; pan.classList.add("show"); $("rpDim").classList.add("show");
-  if (song && song.cover) { const im = new Image(); im.onload = () => { if (rp.song === song) { rp.img = im; drawCover(); showBody(); } }; im.src = song.cover; }
+  const big = song && (song.coverBig || song.cover);   // the panel shows the original from Music\ when there is one
+  if (big) { const im = new Image(); im.onload = () => { if (rp.song === song) { rp.img = im; drawCover(); showBody(); } }; im.src = big; }
   drawCover();
   if (file) takeFile(file);
   else if (song && (song.src || song.audio)) {
