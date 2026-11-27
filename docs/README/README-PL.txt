@@ -14,6 +14,10 @@ CO ROBI
     Jeśli link prowadzi do teledysku, program bierze tę samą piosenkę z YT Music — bez wstawek i scenek z klipu.
   - Spotify: link do piosenki, albumu lub playlisty (do 100 piosenek na link; większa playlista — jako plik .csv z exportify.app).
     Ze Spotify brana jest tylko lista — same piosenki pobierają się z YT Music.
+  - NetEase Cloud Music (网易云音乐): link do piosenki, albumu lub playlisty, pobierany na TWOIM koncie
+    (zeskanuj kod QR aplikacją w telefonie albo wklej cookie). Jakość taka, na jaką pozwala konto (bezstratna,
+    Hi-Res albo master). Bez logowania utwory VIP przychodzą tylko jako 128k. Cookie zostaje na tym komputerze
+    (data\ne.json).
   - Start wyścigu z własną piosenką: zaznacz drop — ujęcia przerywnika i odliczanie 3-2-1 polecą pod twoją piosenkę, drop uderzy tuż po GO!. Drop program może znaleźć sam.
   - Wyjazd z garażu: flaga na fali — skąd gra piosenka, gdy wyjeżdżasz z garażu. Nie ruszasz — program bierze najgłośniejsze miejsce.
   - Głośność każdej piosenki: 0–300 %, „Auto” i ochrona przed przesterowaniem.

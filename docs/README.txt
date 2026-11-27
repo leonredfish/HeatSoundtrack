@@ -19,8 +19,7 @@ WHAT IT DOES
     Only the list comes from Spotify — the songs themselves are downloaded from YT Music.
   - NetEase Cloud Music (网易云音乐): a link to a song, an album or a playlist, downloaded with YOUR OWN account
     (scan a QR code with the phone app, or paste a cookie). The quality is what the account allows (lossless, Hi-Res or
-    master). Without sign-in, VIP tracks come back only as 128k. The sign-in cookie stays on this computer (data
-e.json).
+    master). Without sign-in, VIP tracks come back only as 128k. The sign-in cookie stays on this computer (data\ne.json).
   - Race start with your song: mark the drop — the intro shots and the 3-2-1 countdown play over your song, the drop hits right after GO!. The program can find the drop itself.
   - Garage exit: a flag on the wave — where the song plays from when you drive out of the garage. Not set — the program takes the loudest part.
   - Volume of each song: 0–300 %, Auto and overload protection.

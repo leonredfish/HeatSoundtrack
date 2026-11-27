@@ -14,6 +14,10 @@ COSA FA
     Se il link è un videoclip, il programma prende la stessa canzone da YT Music — senza intro e scenette del video.
   - Spotify: il link di una canzone, album o playlist (fino a 100 canzoni per link; una playlist più grande come file .csv da exportify.app).
     Da Spotify arriva solo l'elenco — le canzoni vengono scaricate da YT Music.
+  - NetEase Cloud Music (网易云音乐): link di una canzone, un album o una playlist, scaricato con IL TUO ACCOUNT
+    (scansiona un codice QR con l’app del telefono o incolla un cookie). La qualità è quella che l’account permette
+    (senza perdita, Hi-Res o master). Senza accesso, i brani VIP arrivano solo a 128k. Il cookie resta su questo
+    computer (data\ne.json).
   - Partenza della gara con una tua canzone: segna il drop — le inquadrature della scena e il conto alla rovescia 3-2-1 vanno sulla tua canzone, il drop arriva subito dopo il GO!. Il drop il programma può trovarlo da solo.
   - Uscita dal garage: una bandierina sull'onda — da dove suona la canzone quando esci dal garage. Se non la tocchi, il programma prende il punto più forte.
   - Volume di ogni canzone: 0–300 %, «Auto» e protezione da sovraccarico.

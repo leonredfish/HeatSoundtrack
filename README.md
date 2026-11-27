@@ -49,8 +49,7 @@ into Frosty Mod Manager's mods folder. Each song is a new music asset added to t
 
 Internet use: only when you add songs by a link — YouTube / YT Music (`music.youtube.com` to find the song, `yt-dlp` to download it)
 and Spotify's public embed page for the song list of a Spotify link (no login, no API key). NetEase Cloud Music talks
-only to NetEase, and only when you use that button — with a cookie you paste once; it stays on this computer (`data
-e.json`).
+only to NetEase, and only when you use that button — with a cookie you paste once; it stays on this computer (`data\ne.json`).
 Nothing about the user is sent anywhere.
 
 ## Build
