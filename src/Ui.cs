@@ -833,6 +833,71 @@ static class Ui
                 w.Json(Spot.Find(b.TryGetValue("artist", out ar) ? ar as string : null, b.TryGetValue("title", out ti) ? ti as string : null,
                                  b.TryGetValue("dur", out du) && du != null ? Convert.ToDouble(du) : 0)); return;
             }
+            case "/api/ne/url":
+            {
+                // Ne.cs step 1 (temporary, for self-testing): a NetEase song by link or by id -> audio url.
+                // {input:"https://music.163.com/song?id=…"} or {ids:"1,2"}; level — standard…jymaster (default exhigh); check — verify the url serves bytes
+                var b = r.JsonBody(); object v;
+                string input = b.TryGetValue("input", out v) ? v as string : null;
+                string ids = b.TryGetValue("ids", out v) ? v as string : null;
+                string level = b.TryGetValue("level", out v) ? v as string : null;
+                bool check = b.TryGetValue("check", out v) && v is bool && (bool)v;
+                w.Json(Ne.Urls(string.IsNullOrWhiteSpace(ids) ? Ne.SongId(input) : ids, level, check)); return;
+            }
+            case "/api/ne/list":
+            {
+                // Ne.cs step 2: a NetEase playlist / album / song (link, share text or bare id) -> per-song rows
+                // with state ok|vip|gone and the max bitrate the track allows
+                var b = r.JsonBody(); object v;
+                w.Json(Ne.List(b.TryGetValue("url", out v) ? v as string : null)); return;
+            }
+            case "/api/ne/download":
+            {
+                // Ne.cs step 3: one song -> data\ne\ -> Music\<n>\; title / artist / pic come from the list row
+                var b = r.JsonBody(); object v;
+                string id = b.TryGetValue("id", out v) ? v as string : null;
+                string level = b.TryGetValue("level", out v) ? v as string : null;
+                string title = b.TryGetValue("title", out v) ? v as string : null;
+                string artist = b.TryGetValue("artist", out v) ? v as string : null;
+                string pic = b.TryGetValue("pic", out v) ? v as string : null;
+                w.Json(Ne.Download(id, level, title, artist, pic)); return;
+            }
+            case "/api/ne/qr":
+            {
+                // sign-in by QR: { key, url } -- the window draws the url as a QR code (web/vendor/qrcode.js)
+                w.Json(Ne.QrNew()); return;
+            }
+            case "/api/ne/qr/poll":
+            {
+                // 800 expired / 801 waiting / 802 scanned / 803 done (cookies are stored by the program)
+                var b = r.JsonBody(); object v;
+                w.Json(Ne.QrPoll(b.TryGetValue("key", out v) ? v as string : null)); return;
+            }
+            case "/api/ne/status":
+            {
+                // who is logged in (data\ne.json) and which quality is asked for
+                var acc = new Dictionary<string, object>(Ne.Account());
+                acc["level"] = Ne.Level;
+                acc["levels"] = Ne.Levels;
+                w.Json(acc); return;
+            }
+            case "/api/ne/login":
+            {
+                // Na.cs step 4: the cookie of the user's own account -> data\ne.json (never logged, never sent anywhere else)
+                var b = r.JsonBody(); object v;
+                w.Json(Ne.Login(b.TryGetValue("cookie", out v) ? v as string : null)); return;
+            }
+            case "/api/ne/logout":
+            {
+                Ne.Logout();
+                w.Json(OK); return;
+            }
+            case "/api/ne/level":
+            {
+                var b = r.JsonBody(); object v;
+                Ne.SetLevel(b.TryGetValue("level", out v) ? v as string : null);
+                w.Json(new Dictionary<string, object> { { "ok", true }, { "level", Ne.Level } }); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();

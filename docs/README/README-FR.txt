@@ -14,6 +14,10 @@ CE QU'IL FAIT
     Si le lien est un clip, le programme prend la même chanson sur YT Music — sans les intros ni les sketchs du clip.
   - Spotify : lien d'une chanson, d'un album ou d'une playlist (jusqu'à 100 chansons par lien ; une playlist plus grande en fichier .csv via exportify.app).
     Seule la liste vient de Spotify — les chansons elles-mêmes sont téléchargées depuis YT Music.
+  - NetEase Cloud Music (网易云音乐) : lien d’une chanson, d’un album ou d’une playlist, téléchargé avec TON PROPRE compte
+    (scanne un code QR avec l’app du téléphone ou colle un cookie). La qualité est celle que le compte permet
+    (sans perte, Hi-Res ou master). Sans connexion, les titres VIP arrivent seulement en 128k. Le cookie reste
+    sur cet ordinateur (data\ne.json).
   - Départ de course avec ta chanson : marque le drop — les plans de la cinématique et le compte à rebours 3-2-1 passent sur ta chanson, le drop tombe juste après le GO!. Le programme peut trouver le drop tout seul.
   - Sortie du garage : un drapeau sur l'onde — d'où joue la chanson quand tu sors du garage. Sans y toucher, le programme prend le passage le plus fort.
   - Volume de chaque chanson : 0–300 %, « Auto » et protection contre la saturation.

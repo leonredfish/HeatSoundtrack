@@ -14,6 +14,10 @@ O QUE FAZ
     Se o link for de um clipe, o programa pega a mesma música no YT Music — sem as introduções e esquetes do clipe.
   - Spotify: link de uma música, álbum ou playlist (até 100 músicas por link; playlist maior — como arquivo .csv do exportify.app).
     Do Spotify vem só a lista — as músicas são baixadas do YT Music.
+  - NetEase Cloud Music (网易云音乐): link de uma música, um álbum ou uma playlist, baixado com A SUA CONTA
+    (escaneie um código QR com o app do celular ou cole um cookie). A qualidade é a que a conta permitir
+    (sem perdas, Hi-Res ou master). Sem login, músicas VIP vêm só em 128k. O cookie fica neste computador
+    (data\ne.json).
   - Largada com música sua: marque o drop — os quadros da cena e a contagem 3-2-1 tocam sobre a sua música, e o drop bate logo depois do GO!. O programa pode achar o drop sozinho.
   - Saída da garagem: uma bandeira na onda — de onde a música toca quando você sai da garagem. Se não mexer, o programa pega a parte mais alta.
   - Volume de cada música: 0–300 %, “Auto” e proteção contra saturação.

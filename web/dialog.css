@@ -182,3 +182,27 @@
 .yt-row .del:hover { background: #ff3b3b; color: #fff; }
 .yt-list::-webkit-scrollbar { width: 6px; } .yt-list::-webkit-scrollbar-thumb { background: #3a3a42; }
 .yt-ex code { display: block; padding: 10px 12px; background: #1f2026; border: 1px solid rgba(255,255,255,.09); line-height: 1.6; word-break: break-all; }
+
+/* 网易云音乐 (NetEase Cloud Music): sign-in state + quality row above the song list */
+.ne-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 2px 0 8px; font-size: .78em; }
+.ne-bar .ne-login { display: flex; align-items: center; gap: 8px; }
+.ne-bar .ne-login .on { color: #1fd65f; }
+.ne-bar .ne-login .off { color: #ffd84a; }
+.ne-bar .ne-login button, .ne-q button { background: #24252b; color: #f2f0f5; border: 1px solid rgba(255,255,255,.18); font: inherit; font-size: inherit; padding: 3px 10px; cursor: pointer; }
+.ne-bar .ne-login button:hover, .ne-q button:hover { background: #f4f4f6; color: #0d0d0f; }
+.ne-q { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.ne-q > span { color: #9d9aa6; margin-right: 4px; }
+.ne-q button.on { border-color: #ff2d7b; color: #ff2d7b; }
+.yt-row .yt-tag.ok { border-color: #1fd65f; color: #1fd65f; }
+.yt-row .yt-tag.warn { border-color: #ffd84a; color: #ffd84a; }
+.yt-row .yt-tag.bad { border-color: #ff3b3b; color: #ff3b3b; }
+.fp-path textarea { flex: 1; min-width: 0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: #f2f0f5; font: inherit; font-size: .8em; padding: 8px 10px; resize: vertical; outline: none; }
+.fp-path textarea:focus { border-color: #ff2d7b; }
+
+/* NetEase sign-in: QR code tab */
+.ne-tabs { display: flex; gap: 4px; margin: 0 0 10px; }
+.ne-tabs button { background: #24252b; color: #b9b6c2; border: 1px solid rgba(255,255,255,.14); font: inherit; font-size: .8em; padding: 5px 12px; cursor: pointer; }
+.ne-tabs button:hover { background: #f4f4f6; color: #0d0d0f; }
+.ne-tabs button.on { border-color: #ff2d7b; color: #fff; }
+.ne-qr { display: flex; justify-content: center; margin: 4px 0 8px; }
+.ne-qr svg { display: block; }

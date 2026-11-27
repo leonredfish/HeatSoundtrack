@@ -14,6 +14,10 @@ NE YAPAR
     Link bir müzik videosuysa program aynı şarkıyı YT Music'ten alır — videodaki girişler ve skeçler olmadan.
   - Spotify: bir şarkının, albümün ya da çalma listesinin linki (link başına 100 şarkıya kadar; daha büyük liste — exportify.app'ten .csv dosyası olarak).
     Spotify'dan sadece liste alınır — şarkıların kendisi YT Music'ten indirilir.
+  - NetEase Cloud Music (网易云音乐): bir şarkı, albüm veya çalma listesi linki, KENDİ HESABINLA indirilir
+    (telefondaki uygulamayla QR kodu tara ya da cookie yapıştır). Kalite hesabın izin verdiği kadar (kayıpsız,
+    Hi-Res veya master). Giriş yapılmazsa VIP şarkılar yalnızca 128k gelir. Cookie bu bilgisayarda kalır
+    (data\ne.json).
   - Kendi şarkınla yarış başlangıcı: drop'u işaretle — ara sahnenin kareleri ve 3-2-1 geri sayımı şarkının üstünde akar, drop GO!'dan hemen sonra patlar. Drop'u program kendisi de bulabilir.
   - Garajdan çıkış: dalgada bir bayrak — garajdan çıkarken şarkının nereden çalacağı. Dokunmazsan program en yüksek yeri alır.
   - Her şarkının sesi: %0–300, “Otomatik” ve aşırı yük koruması.

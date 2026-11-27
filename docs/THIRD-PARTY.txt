@@ -40,8 +40,21 @@ Frosty Mod Manager (HarGabt fork) — https://github.com/HarGabt/FrostyToolsuite
 Microsoft Edge — built into Windows 10/11, used for the program window.
 
 ---------------------------------------------------------------------
+SHIPPED IN THIS FOLDER (continued)
+---------------------------------------------------------------------
+qrcode-generator 1.4.4 — app\web\vendor\qrcode.js — draws the NetEase Cloud Music sign-in QR code.
+  Made by Kazuhiko Arase. License: MIT — https://www.opensource.org/licenses/mit-license.php
+  https://github.com/kazuhikoarase/qrcode-generator   ("QR Code" is a registered trademark of DENSO WAVE)
+
 WE LEARNED FROM
 ---------------------------------------------------------------------
+HyPlayer.NeteaseProvider — https://github.com/HyPlayer/HyPlayer.NeteaseProvider
+  Third-party client for NetEase Cloud Music (C#). License: MIT.
+  The eapi request signing of src/Ne.cs follows its EApiContractBase: the
+  "nobody…md5forencrypt" message, the "-36cd479b6b5-" separator, the AES key and
+  the shape of the "header" object; the endpoint list and the quality level names
+  follow its SongUrlApi / SongDetailApi / PlaylistTracksGetApi.
+
 Alternate Waves — https://www.nexusmods.com/needforspeedunbound/mods/340 · https://nfsmods.xyz/mod?id=6532
 The Lakeshore Sound — https://nfsmods.xyz/mod/7400
 vgmstream — https://github.com/vgmstream/vgmstream
