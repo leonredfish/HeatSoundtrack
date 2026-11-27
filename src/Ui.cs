@@ -862,6 +862,31 @@ static class Ui
                 string pic = b.TryGetValue("pic", out v) ? v as string : null;
                 w.Json(Ne.Download(id, level, title, artist, pic)); return;
             }
+            case "/api/ne/status":
+            {
+                // who is logged in (data\ne.json) and which quality is asked for
+                var acc = new Dictionary<string, object>(Ne.Account());
+                acc["level"] = Ne.Level;
+                acc["levels"] = Ne.Levels;
+                w.Json(acc); return;
+            }
+            case "/api/ne/login":
+            {
+                // Na.cs step 4: the cookie of the user's own account -> data\ne.json (never logged, never sent anywhere else)
+                var b = r.JsonBody(); object v;
+                w.Json(Ne.Login(b.TryGetValue("cookie", out v) ? v as string : null)); return;
+            }
+            case "/api/ne/logout":
+            {
+                Ne.Logout();
+                w.Json(OK); return;
+            }
+            case "/api/ne/level":
+            {
+                var b = r.JsonBody(); object v;
+                Ne.SetLevel(b.TryGetValue("level", out v) ? v as string : null);
+                w.Json(new Dictionary<string, object> { { "ok", true }, { "level", Ne.Level } }); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();

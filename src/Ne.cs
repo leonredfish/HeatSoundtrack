@@ -86,7 +86,6 @@ static class Ne
     const string ApiUrl = "/api/song/enhance/player/url/v1";
     // highest first: without login the server walks down to what the account allows
     public static readonly string[] Levels = { "jymaster", "hires", "lossless", "exhigh", "higher", "standard" };
-    public const string LevelDefault = "exhigh";
     // /api/v3/song/detail: 500 ids per request works, 1000 comes back empty (measured 27.11.2026)
     const int Batch = 500;
     // more rows than this in one answer would choke the window; playlists up to 11000 songs exist
@@ -123,7 +122,15 @@ static class Ne
         catch (Exception e) { App.Log("NE save: " + e.Message); }
     }
     // logged in when MUSIC_U is present (MUSIC_A would be the anonymous token); step 4 writes these
-    public static bool LoggedIn { get { string v; return Store().TryGetValue("MUSIC_U", out v) && !string.IsNullOrEmpty(v); } }
+    public static bool LoggedIn
+    {
+        get
+        {
+            string v;
+            return (Store().TryGetValue("MUSIC_U", out v) && !string.IsNullOrEmpty(v))
+                || (Store().TryGetValue("MUSIC_A", out v) && !string.IsNullOrEmpty(v));
+        }
+    }
     static string Get(Dictionary<string, string> d, string k) { string v; return d.TryGetValue(k, out v) ? v : null; }
 
     // ---- one request: path + fields -> response JSON ----
@@ -192,6 +199,98 @@ static class Ne
                 throw new UserError("neNet");
             }
         }
+    }
+
+    // ---- login: paste the cookie of your own account (data\ne.json) ----
+    // MUSIC_U is a login token, so the file stays local: it is never logged and never leaves the machine.
+    // Accepted input: "MUSIC_U=…; __csrf=…", a whole Cookie header, or just the MUSIC_U value.
+    public static Dictionary<string, object> Login(string text)
+    {
+        text = (text ?? "").Trim();
+        if (text.Length < 20) throw new UserError("neCookie");
+        var st = Store();
+        var found = new Dictionary<string, string>();
+        foreach (string part in text.Split(new[] { ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string p = part.Trim();
+            if (p.StartsWith("Cookie:", StringComparison.OrdinalIgnoreCase)) p = p.Substring(7).Trim();
+            int eq = p.IndexOf('=');
+            if (eq <= 0) continue;
+            string k = p.Substring(0, eq).Trim(), v = p.Substring(eq + 1).Trim().Trim('"');
+            if (k == "MUSIC_U" || k == "__csrf" || k == "MUSIC_A") found[k] = v;
+        }
+        if (!found.ContainsKey("MUSIC_U") && !found.ContainsKey("MUSIC_A"))
+        {
+            string bare = text.Split(new[] { ' ', '\t' })[0].Trim();      // just the token
+            if (Regex.IsMatch(bare, @"^[0-9A-Za-z_\-\.]{40,}$")) found["MUSIC_U"] = bare;
+        }
+        if (!found.ContainsKey("MUSIC_U") && !found.ContainsKey("MUSIC_A")) throw new UserError("neCookie");
+
+        var old = new Dictionary<string, string>(st);                     // to roll back if the account call fails
+        foreach (var kv in found) st[kv.Key] = kv.Value;
+        Save();
+        account = null;
+        var acc = Account();
+        if (!(bool)acc["logged"])
+        {
+            store = old; Save(); account = null;
+            throw new UserError("neCookie");
+        }
+        App.Log("NE login: " + acc["nickname"]);
+        return acc;
+    }
+
+    public static void Logout()
+    {
+        var st = Store();
+        st.Remove("MUSIC_U"); st.Remove("MUSIC_A"); st.Remove("__csrf");
+        Save();
+        account = null;
+        App.Log("NE logout");
+    }
+
+    // who is logged in: /api/nuser/account/get, cached for a minute (the window asks on every open)
+    static Dictionary<string, object> account; static DateTime accountAt;
+    public static Dictionary<string, object> Account()
+    {
+        if (account != null && (DateTime.UtcNow - accountAt).TotalSeconds < 60) return account;
+        account = new Dictionary<string, object> { { "logged", false } };
+        if (LoggedIn)
+        {
+            try
+            {
+                var d = Call("/api/nuser/account/get", new Dictionary<string, object>());
+                var p = One(d, "profile");
+                if (p != null)
+                {
+                    object uid, vip;
+                    p.TryGetValue("userId", out uid);
+                    p.TryGetValue("vipType", out vip);
+                    account = new Dictionary<string, object> {
+                        { "logged", true }, { "nickname", Str(p, "nickname") ?? "" },
+                        { "vip", vip != null ? Convert.ToInt32(vip) : 0 },
+                        { "userId", uid != null ? Convert.ToString(uid, System.Globalization.CultureInfo.InvariantCulture) : null } };
+                }
+            }
+            catch (Exception e) { App.Log("NE account: " + e.Message); }
+        }
+        accountAt = DateTime.UtcNow;
+        return account;
+    }
+
+    // ---- quality: what to ask for (the server lowers it to what the account allows) ----
+    const string LevelFallback = "lossless";
+    public static string Level
+    {
+        get { string v; return Store().TryGetValue("level", out v) && Levels.Contains(v) ? v : LevelFallback; }
+    }
+    public static void SetLevel(string l)
+    {
+        l = (l ?? "").Trim().ToLowerInvariant();
+        if (!Levels.Contains(l)) throw new UserError("neLevel", l);
+        Store()["level"] = l;
+        Save();
+        App.Log("NE level -> " + l);
     }
 
     // ---- share link / share text -> kind ("song" | "playlist" | "album") + id ----
@@ -417,7 +516,7 @@ static class Ne
     public static Dictionary<string, object> Urls(string ids, string level, bool check)
     {
         if (string.IsNullOrWhiteSpace(ids)) throw new UserError("neLink");
-        string asked = string.IsNullOrWhiteSpace(level) ? LevelDefault : level.Trim().ToLowerInvariant();
+        string asked = string.IsNullOrWhiteSpace(level) ? Level : level.Trim().ToLowerInvariant();
         if (!Levels.Contains(asked)) throw new UserError("neLevel", asked);
         var body = new Dictionary<string, object> { { "ids", Norm(ids) }, { "level", asked }, { "encodeType", "flac" }, { "immerseType", "c51" } };
         var d = Call(ApiUrl, body);
@@ -487,7 +586,7 @@ static class Ne
         if (!Monitor.TryEnter(Busy)) throw new UserError("busy");
         try
         {
-            string want = string.IsNullOrWhiteSpace(level) ? LevelDefault : level.Trim().ToLowerInvariant();
+            string want = string.IsNullOrWhiteSpace(level) ? Level : level.Trim().ToLowerInvariant();
             if (!Levels.Contains(want)) throw new UserError("neLevel", want);
 
             // names and the cover: from the caller, else from the song detail
