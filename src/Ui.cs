@@ -851,6 +851,17 @@ static class Ui
                 var b = r.JsonBody(); object v;
                 w.Json(Ne.List(b.TryGetValue("url", out v) ? v as string : null)); return;
             }
+            case "/api/ne/download":
+            {
+                // Ne.cs step 3: one song -> data\ne\ -> Music\<n>\; title / artist / pic come from the list row
+                var b = r.JsonBody(); object v;
+                string id = b.TryGetValue("id", out v) ? v as string : null;
+                string level = b.TryGetValue("level", out v) ? v as string : null;
+                string title = b.TryGetValue("title", out v) ? v as string : null;
+                string artist = b.TryGetValue("artist", out v) ? v as string : null;
+                string pic = b.TryGetValue("pic", out v) ? v as string : null;
+                w.Json(Ne.Download(id, level, title, artist, pic)); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();

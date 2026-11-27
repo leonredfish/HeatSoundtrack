@@ -223,6 +223,7 @@ static class Yt
                     var j = App.ReadJson<Dictionary<string, object>>(Path.Combine(d, Music.InfoFile));
                     if (j == null) continue;
                     foreach (string k in new[] { "yt", "ytFrom" }) { string id = Str(j, k); if (id != null) h.Add(id); }   // ytFrom — ролик из плейлиста, вместо которого скачана замена
+                    string ne = Str(j, "ne"); if (ne != null) h.Add("ne:" + ne);   // песня NetEase — свой префикс, чтобы цифры не совпали с id видео
                 }
         }
         catch (Exception e) { App.Log("YT have: " + e.Message); }
@@ -330,7 +331,7 @@ static class Yt
         return list.Count > 0 ? string.Join(", ", list) : null;
     }
     // имя файла для Windows: без запрещенных знаков, не длиннее Music.MaxFile (Ваня 13.11: длинные имена в игре все равно не видно)
-    static string Safe(string s)
+    internal static string Safe(string s)
     {
         var bad = Path.GetInvalidFileNameChars();
         var sb = new StringBuilder();

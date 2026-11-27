@@ -75,7 +75,7 @@ static class Eapi
     {
         using (var m = MD5.Create()) return Hex(m.ComputeHash(Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
     }
-    static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", ""); }
+    internal static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", ""); }   // also used by Ne.Save for the file md5
 }
 
 // ---- NetEase: requests, song list, audio url ----
@@ -94,6 +94,7 @@ static class Ne
 
     static Dictionary<string, string> store;
     static readonly object Lock = new object();
+    static readonly object Busy = new object();   // one download at a time
 
     // ---- login store: data\ne.json (deviceId is generated here; MUSIC_U / __csrf are written in step 4) ----
     static string FilePath { get { return Path.Combine(App.DataDir, "ne.json"); } }
@@ -349,6 +350,7 @@ static class Ne
     static List<Dictionary<string, object>> Detail(List<string> ids)
     {
         var rows = new List<Dictionary<string, object>>();
+        var have = Yt.Have();                      // already in the program: song.json of the Music folders, key "ne:<id>"
         for (int from = 0; from < ids.Count; from += Batch)
         {
             var part = ids.GetRange(from, Math.Min(Batch, ids.Count - from));
@@ -369,7 +371,9 @@ static class Ne
                 Dictionary<string, object> s, p;
                 songs.TryGetValue(id, out s);
                 privs.TryGetValue(id, out p);
-                rows.Add(Row(id, s, p));
+                var row = Row(id, s, p);
+                row["have"] = have.Contains("ne:" + id);
+                rows.Add(row);
             }
             if (from + Batch < ids.Count) Thread.Sleep(300);   // no burst of requests
         }
@@ -470,6 +474,150 @@ static class Ne
             }
         }
         catch (Exception e) { App.Log("NE check " + url + ": " + e.Message); return new Dictionary<string, object> { { "status", 0 }, { "error", e.Message } }; }
+    }
+
+    // ---- download one song into Music\<n>\ ----
+    // { ok, id, name, file, level, br, type, size, md5, down, cover }
+    // title / artist / pic come from the list row; whatever is missing is taken from the song detail.
+    public static Dictionary<string, object> Download(string id, string level, string title, string artist, string pic)
+    {
+        id = (id ?? "").Trim();
+        if (!Regex.IsMatch(id, @"^\d{5,}$")) throw new UserError("neLink");
+        if (Yt.Have().Contains("ne:" + id)) throw new UserError("neHave");
+        if (!Monitor.TryEnter(Busy)) throw new UserError("busy");
+        try
+        {
+            string want = string.IsNullOrWhiteSpace(level) ? LevelDefault : level.Trim().ToLowerInvariant();
+            if (!Levels.Contains(want)) throw new UserError("neLevel", want);
+
+            // names and the cover: from the caller, else from the song detail
+            if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(pic))
+            {
+                var m = Fetch("song", id);
+                if (m != null)
+                {
+                    if (string.IsNullOrWhiteSpace(title)) { title = m.Title; artist = m.By; }
+                    if (string.IsNullOrWhiteSpace(pic)) pic = m.Pic;
+                }
+            }
+
+            string tmp = Path.Combine(App.DataDir, "ne");
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { }
+            Directory.CreateDirectory(tmp);
+
+            Dictionary<string, object> item = null;
+            string file = null, got = null;
+            long len = 0;
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                item = Pick(id, want);                      // one url + the state of the song
+                string url = (string)item["url"];
+                string ext = "." + ((string)item["type"] ?? "mp3");
+                file = Path.Combine(tmp, "song" + ext);
+                try { got = Save(url, file, out len); }
+                catch (WebException x)
+                {
+                    // the url lives 20 minutes: after that the CDN answers 403/404 -- take a fresh one
+                    if (attempt == 0 && Expired(x)) { App.Log("NE " + id + ": url expired, taking a new one"); continue; }
+                    throw new UserError("neNet", x.Message);
+                }
+                long size = Convert.ToInt64(item["size"]);
+                string md5 = ((string)item["md5"] ?? "").ToLowerInvariant();
+                if ((size <= 0 || len == size) && (md5 == "" || got == md5)) break;
+                App.Log("NE " + id + ": size/md5 mismatch (" + len + "/" + size + "), taking a new url");
+                if (attempt == 1) throw new UserError("neBroken", got);
+            }
+
+            // into Music the same order as Yt.Download: song.json, cover, audio last -- the scan never sees half a folder
+            string name = Yt.Safe((string.IsNullOrWhiteSpace(artist) ? "" : artist + " - ") + (string.IsNullOrWhiteSpace(title) ? "song" : title));
+            string dir = Music.NextDir();
+            Directory.CreateDirectory(dir);
+            var sj = new Dictionary<string, object> { { "ne", id } };
+            if (!string.IsNullOrWhiteSpace(artist)) sj["artist"] = artist;
+            if (!string.IsNullOrWhiteSpace(title)) sj["title"] = title;
+            App.WriteJson(Path.Combine(dir, Music.InfoFile), sj);
+            string cover = Cover(pic, dir);
+            string dst = Path.Combine(dir, name + Path.GetExtension(file));
+            File.Move(file, dst);
+            try { Directory.Delete(tmp, true); } catch { }
+            App.Log("NE -> Music\\" + Music.Rel(dst) + " (" + item["level"] + " " + item["br"] + " bps " + item["type"] + ", " + (len / 1048576) + " MB)");
+            return new Dictionary<string, object> {
+                { "ok", true }, { "id", id }, { "name", name }, { "file", Music.Rel(dst) },
+                { "level", item["level"] }, { "br", item["br"] }, { "type", item["type"] },
+                { "size", len }, { "md5", got }, { "down", item["down"] }, { "cover", cover != null } };
+        }
+        finally { Monitor.Exit(Busy); }
+    }
+
+    // one url for one song, with the state checked: trial / gone / vip / no url are errors for the caller
+    static Dictionary<string, object> Pick(string id, string level)
+    {
+        var r = Urls(id, level, false);
+        var list = r["items"] as IEnumerable;
+        var it = list == null ? null : list.OfType<Dictionary<string, object>>().FirstOrDefault();
+        if (it == null) throw new UserError("neFail", "no data");
+        if (it["trial"] is bool && (bool)it["trial"]) throw new UserError("neTrial");
+        string state = (string)it["state"];
+        if (state == "gone") throw new UserError("neGone");
+        if (state == "vip") throw new UserError("neVip");
+        if (it["url"] == null) throw new UserError("neFail", "code " + it["code"]);
+        return it;
+    }
+
+    // stream to a file (jymaster is 200 MB), return the md5 of what was written
+    static string Save(string url, string path, out long len)
+    {
+        if (!Cdn(url)) throw new UserError("neFail", "host");
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        var rq = (HttpWebRequest)WebRequest.Create(url);
+        rq.UserAgent = UA; rq.Timeout = 60000; rq.ReadWriteTimeout = 120000;
+        rq.Referer = "https://music.163.com/";
+        using (var rs = (HttpWebResponse)rq.GetResponse())
+        using (var s = rs.GetResponseStream())
+        using (var f = new FileStream(path, FileMode.Create, FileAccess.Write))
+            s.CopyTo(f);
+        len = new FileInfo(path).Length;
+        using (var md5 = MD5.Create())
+        using (var fs = File.OpenRead(path))
+            return Eapi.Hex(md5.ComputeHash(fs)).ToLowerInvariant();
+    }
+
+    // the CDN answers 403/404/410 for an expired url
+    static bool Expired(WebException x)
+    {
+        var hr = x.Response as HttpWebResponse;
+        int code = hr != null ? (int)hr.StatusCode : 0;
+        return code == 403 || code == 404 || code == 410;
+    }
+
+    // cover art next to the song (the window redraws it to 256x256 on import)
+    static string Cover(string pic, string dir)
+    {
+        if (string.IsNullOrWhiteSpace(pic)) return null;
+        pic = pic.Replace("http://", "https://");
+        int q = pic.IndexOf('?');                       // ?param=300y300 -> take the original size
+        if (q > 0) pic = pic.Substring(0, q);
+        string ext = Path.GetExtension(pic).ToLowerInvariant();
+        if (ext != ".jpg" && ext != ".jpeg" && ext != ".png") ext = ".jpg";
+        if (!Cdn(pic)) return null;
+        string path = Path.Combine(dir, "cover" + ext);
+        try
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            var rq = (HttpWebRequest)WebRequest.Create(pic);
+            rq.UserAgent = UA; rq.Timeout = 20000; rq.ReadWriteTimeout = 20000;
+            using (var rs = (HttpWebResponse)rq.GetResponse())
+            using (var s = rs.GetResponseStream())
+            using (var f = new FileStream(path, FileMode.Create, FileAccess.Write))
+                s.CopyTo(f);
+            return path;
+        }
+        catch (Exception e)
+        {
+            App.Log("NE cover " + pic + ": " + e.Message);
+            try { File.Delete(path); } catch { }
+            return null;
+        }
     }
 
     // ---- helpers ----
