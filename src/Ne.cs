@@ -121,6 +121,33 @@ static class Ne
         try { App.WriteJson(FilePath, store); }
         catch (Exception e) { App.Log("NE save: " + e.Message); }
     }
+
+    // NetEase answers a successful sign-in with Set-Cookie; MUSIC_U / __csrf / MUSIC_A are the only ones we keep.
+    // The values are never logged -- only which names arrived.
+    static void SaveSetCookies(WebHeaderCollection h)
+    {
+        if (h == null) return;
+        string[] lines = h.GetValues("Set-Cookie");
+        if (lines == null || lines.Length == 0) return;
+        var st = Store();
+        var got = new List<string>();
+        foreach (string raw in lines)
+        {
+            if (string.IsNullOrEmpty(raw)) continue;
+            string first = raw.Split(';')[0];
+            int eq = first.IndexOf('=');
+            if (eq <= 0) continue;
+            string k = first.Substring(0, eq).Trim(), v = first.Substring(eq + 1).Trim().Trim('"');
+            if (k != "MUSIC_U" && k != "MUSIC_A" && k != "__csrf") continue;
+            if (v.Length == 0) continue;
+            string old; if (st.TryGetValue(k, out old) && old == v) continue;
+            st[k] = v; got.Add(k);
+        }
+        if (got.Count == 0) return;
+        Save();
+        account = null;
+        App.Log("NE cookies from the answer: " + string.Join(", ", got.ToArray()));
+    }
     // logged in when MUSIC_U is present (MUSIC_A would be the anonymous token); step 4 writes these
     public static bool LoggedIn
     {
@@ -172,6 +199,7 @@ static class Ne
                 using (var rs = (HttpWebResponse)rq.GetResponse())
                 using (var ms = new MemoryStream())
                 {
+                    SaveSetCookies(rs.Headers);
                     rs.GetResponseStream().CopyTo(ms);
                     string txt = Eapi.Body(ms.ToArray());
                     App.Log("NE " + apiPath + " -> " + (txt.Length > 300 ? txt.Substring(0, 300) + "…" : txt));
@@ -276,6 +304,38 @@ static class Ne
         }
         accountAt = DateTime.UtcNow;
         return account;
+    }
+
+    // ---- sign-in by QR code: a key, then polling until the phone confirms ----
+    // { key, url } — the url is what the QR shows; the phone app opens it and confirms
+    public static Dictionary<string, object> QrNew()
+    {
+        var d = Call("/api/login/qrcode/unikey", new Dictionary<string, object> { { "type", "3" } });
+        string key = Str(d, "unikey");
+        if (key == null)
+        {
+            App.Log("NE qr: no unikey, code " + Int(d, "code"));
+            throw new UserError("neQr", "code " + Int(d, "code"));
+        }
+        return new Dictionary<string, object> { { "key", key }, { "url", "https://music.163.com/login?codekey=" + key }, { "logged", LoggedIn } };
+    }
+
+    // 800 expired / 801 waiting / 802 scanned, waiting for the phone / 803 done (the cookies came with Set-Cookie)
+    public static Dictionary<string, object> QrPoll(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) throw new UserError("neQr", "no key");
+        var d = Call("/api/login/qrcode/client/login", new Dictionary<string, object> { { "key", key }, { "type", 3 } });
+        int code = Int(d, "code");
+        var res = new Dictionary<string, object> { { "code", code } };
+        if (code == 803)
+        {
+            account = null;
+            var acc = Account();
+            res["logged"] = acc.ContainsKey("logged") && (bool)acc["logged"];
+            res["nickname"] = acc.ContainsKey("nickname") ? acc["nickname"] : "";
+            App.Log("NE qr: signed in as " + (acc.ContainsKey("nickname") ? acc["nickname"] : "?"));
+        }
+        return res;
     }
 
     // ---- quality: what to ask for (the server lowers it to what the account allows) ----

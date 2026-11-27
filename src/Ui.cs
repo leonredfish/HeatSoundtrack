@@ -862,6 +862,17 @@ static class Ui
                 string pic = b.TryGetValue("pic", out v) ? v as string : null;
                 w.Json(Ne.Download(id, level, title, artist, pic)); return;
             }
+            case "/api/ne/qr":
+            {
+                // sign-in by QR: { key, url } -- the window draws the url as a QR code (web/vendor/qrcode.js)
+                w.Json(Ne.QrNew()); return;
+            }
+            case "/api/ne/qr/poll":
+            {
+                // 800 expired / 801 waiting / 802 scanned / 803 done (cookies are stored by the program)
+                var b = r.JsonBody(); object v;
+                w.Json(Ne.QrPoll(b.TryGetValue("key", out v) ? v as string : null)); return;
+            }
             case "/api/ne/status":
             {
                 // who is logged in (data\ne.json) and which quality is asked for

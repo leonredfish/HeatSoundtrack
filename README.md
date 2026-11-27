@@ -13,8 +13,9 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 - Songs from **YouTube / YT Music** (a song, a playlist, an album, many links or a .txt list, via yt-dlp) and from **Spotify**
   (a link or a .csv from exportify.app — only the list comes from Spotify, the songs are downloaded from YT Music).
 - Songs from **NetEase Cloud Music** (网易云音乐): a link to a song, an album or a playlist — the songs are downloaded
-  from NetEase with **your own account**, so the quality is whatever the account allows: lossless FLAC, Hi-Res or even the
-  master, picked in the window. Without sign-in, VIP tracks come back only as 128k — free tracks still download normally.
+  from NetEase with **your own account** (sign in by scanning a QR code with the phone app, or by pasting a cookie),
+  so the quality is whatever the account allows: lossless FLAC, Hi-Res or even the master, picked in the window.
+  Without sign-in, VIP tracks come back only as 128k — free tracks still download normally.
 - Turn any of the game's tracks on or off, separately for every place. Profiles — switch sets of tracks in one click.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
 - **Offline only** — mods are for single player.

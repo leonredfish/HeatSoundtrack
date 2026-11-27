@@ -198,3 +198,11 @@
 .yt-row .yt-tag.bad { border-color: #ff3b3b; color: #ff3b3b; }
 .fp-path textarea { flex: 1; min-width: 0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: #f2f0f5; font: inherit; font-size: .8em; padding: 8px 10px; resize: vertical; outline: none; }
 .fp-path textarea:focus { border-color: #ff2d7b; }
+
+/* NetEase sign-in: QR code tab */
+.ne-tabs { display: flex; gap: 4px; margin: 0 0 10px; }
+.ne-tabs button { background: #24252b; color: #b9b6c2; border: 1px solid rgba(255,255,255,.14); font: inherit; font-size: .8em; padding: 5px 12px; cursor: pointer; }
+.ne-tabs button:hover { background: #f4f4f6; color: #0d0d0f; }
+.ne-tabs button.on { border-color: #ff2d7b; color: #fff; }
+.ne-qr { display: flex; justify-content: center; margin: 4px 0 8px; }
+.ne-qr svg { display: block; }

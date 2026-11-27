@@ -699,6 +699,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
 
 <script src="i18n.js"></script>
 <script src="dialog.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -2654,17 +2655,89 @@ const neQ = lv => t("neQ_" + (lv || "exhigh"));
 // what the privileges allow, in short: maxbr 999000 means lossless is possible
 const neMax = br => br >= 999000 ? t("neQ_lossless") : br >= 320000 ? "320k" : br >= 192000 ? "192k" : br > 0 ? "128k" : "?";
 
+// sign-in: a QR code the phone app scans, or a pasted cookie -- whichever the user prefers
+function neQrSvg(text, px) {
+  const q = qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount();
+  const cell = Math.max(2, Math.floor(px / (n + 8)));
+  const quiet = cell * 4, size = (n + 8) * cell;
+  let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+    if (q.isDark(r, c)) d += `M${quiet + c * cell} ${quiet + r * cell}h${cell}v${cell}h-${cell}z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">`
+    + `<rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
 async function neLogin() {
-  let text = "";
-  const ok = await askYesNo({ title: t("neLoginT"), yes: t("neLoginGo"), no: t("cancel"), tall: true,
-    html: `<p>${t("neLoginHtml")}</p><div class="fp-path"><textarea data-in rows="4" spellcheck="false" placeholder="MUSIC_U=…; __csrf=…"></textarea></div>`,
-    onOpen: (b) => { const ta = b.querySelector("[data-in]"); ta.oninput = () => { text = ta.value; }; setTimeout(() => ta.focus(), 80); } });
-  if (!ok || !text.trim()) return null;
-  try {
-    const r = await api("/api/ne/login", { cookie: text });
-    note("✓ " + esc(t("neLogged")) + (r.nickname ? " · " + esc(r.nickname) : ""));
-    return r;
-  } catch (e) { await showError(e); return null; }
+  let text = "", timer = 0, dead = false, polling = false, out = null;
+  const kill = () => { dead = true; if (timer) { clearInterval(timer); timer = 0; } };
+  await askYesNo({ title: t("neLoginT"), yes: t("close"), no: null, tall: true,
+    html: `<div class="ne-tabs"><button class="on" data-tab="qr">${esc(t("neLoginQr"))}</button><button data-tab="cookie">${esc(t("neLoginCookie"))}</button></div>`
+      + `<div data-pane="qr"><div class="ne-qr" data-qr></div><div class="fp-st" data-qrs></div></div>`
+      + `<div data-pane="cookie" style="display:none"><p>${t("neLoginHtml")}</p>`
+      + `<div class="fp-path"><textarea data-in rows="4" spellcheck="false" placeholder="MUSIC_U=…; __csrf=…"></textarea></div>`
+      + `<div class="fp-path"><button data-send>${esc(t("neLoginGo"))}</button></div><div class="fp-st" data-cs></div></div>`,
+    onOpen: (b, done) => {
+      const qrBox = b.querySelector("[data-qr]"), qs = b.querySelector("[data-qrs]"), cs = b.querySelector("[data-cs]");
+      const ta = b.querySelector("[data-in]");
+      ta.oninput = () => { text = ta.value; };
+
+      // the key lives a couple of minutes: poll until the phone confirms, the code expires or the window closes
+      const startQr = async () => {
+        qs.textContent = t("neQrWait"); qs.className = "fp-st";
+        try {
+          const r = await api("/api/ne/qr");
+          if (dead) return;
+          qrBox.innerHTML = neQrSvg(r.url, 220);
+          qs.textContent = t("neQrScan");
+          let n = 0;
+          timer = setInterval(async () => {
+            if (dead || polling) return;
+            if (++n > 150) { kill(); qs.textContent = t("neQrExpired"); qs.className = "fp-st no"; return; }
+            polling = true;
+            let p = null;
+            try { p = await api("/api/ne/qr/poll", { key: r.key }); } catch { } finally { polling = false; }
+            if (dead || !p) return;
+            if (p.code === 802) qs.textContent = t("neQrConfirm");
+            else if (p.code === 800) { kill(); qs.textContent = t("neQrExpired"); qs.className = "fp-st no"; }
+            else if (p.code === 803) {
+              kill();
+              qs.textContent = "✓ " + (p.nickname || t("neLogged")); qs.className = "fp-st ok";
+              out = { logged: true, nickname: p.nickname || "" };
+              setTimeout(() => done(true), 400);   // let the tick be seen before the window closes
+            }
+          }, 2000);
+        } catch (e) { qs.textContent = errText(e); qs.className = "fp-st no"; }
+      };
+
+      const paste = async () => {
+        if (!text.trim()) return;
+        cs.textContent = t("neRead"); cs.className = "fp-st";
+        try {
+          const r = await api("/api/ne/login", { cookie: text });
+          out = r; done(true);
+        } catch (e) { cs.textContent = errText(e); cs.className = "fp-st no"; }
+      };
+
+      b.addEventListener("click", e => {
+        const tb = e.target.closest("[data-tab]");
+        if (tb) {
+          b.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === tb));
+          b.querySelectorAll("[data-pane]").forEach(x => { x.style.display = x.dataset.pane === tb.dataset.tab ? "" : "none"; });
+          if (tb.dataset.tab === "cookie") setTimeout(() => ta.focus(), 40);
+          return;
+        }
+        if (e.target.closest("[data-send]")) paste();
+      });
+
+      startQr();
+    } });
+  kill();
+  if (!out) return null;
+  note("✓ " + esc(t("neLogged")) + (out.nickname ? " · " + esc(out.nickname) : ""));
+  return out;
 }
 
 async function neAsk(pre) {
