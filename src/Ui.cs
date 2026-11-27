@@ -844,6 +844,13 @@ static class Ui
                 bool check = b.TryGetValue("check", out v) && v is bool && (bool)v;
                 w.Json(Ne.Urls(string.IsNullOrWhiteSpace(ids) ? Ne.SongId(input) : ids, level, check)); return;
             }
+            case "/api/ne/list":
+            {
+                // Ne.cs step 2: a NetEase playlist / album / song (link, share text or bare id) -> per-song rows
+                // with state ok|vip|gone and the max bitrate the track allows
+                var b = r.JsonBody(); object v;
+                w.Json(Ne.List(b.TryGetValue("url", out v) ? v as string : null)); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();

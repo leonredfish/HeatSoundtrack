@@ -1,6 +1,7 @@
 // Ne.cs — NetEase Cloud Music (网易云音乐): link -> song id -> audio url -> file.
 // Step 1: eapi request signing + /api/song/enhance/player/url/v1 (audio url) + liveness check of that url.
-// Steps 2-4 add Ne.Parse/Ne.List (playlists, albums), QR login and Ne.Download (file into Music\<n>\).
+// Step 2: Parse (short links, playlists, albums) + List (a whole playlist with per-song download state).
+// Steps 3-4 add Ne.Download (a file into Music\<n>\) and QR login with the high quality levels.
 //
 // Signing is eapi, the same scheme the desktop client uses. Reference: HyPlayer.NeteaseProvider (MIT,
 // github.com/HyPlayer/HyPlayer.NeteaseProvider), file HyPlayer.NeteaseApi/Bases/EApiContractBases/EApiContractBase.cs.
@@ -21,6 +22,12 @@
 // The same track through the plain /api/ endpoint without login gave -110; through eapi it gave 200 + standard:
 // eapi plus the header looks like a client. So: always trust the response "level", never the requested one.
 // The url lives 20 minutes (expi 1200) and downloads without cookies; we rewrite http:// to https://.
+//
+// Endpoints used (cross-checked with the same reference):
+//   /api/song/enhance/player/url/v1  ids, level, encodeType=flac, immerseType=c51
+//   /api/v3/song/detail              c=[{"id":"…"}]  -> songs[] + privileges[]
+//   /api/v6/playlist/detail          id, n, s        -> playlist{name, coverImgUrl, creator, trackCount, trackIds[]}
+//   /api/v1/album/<id>                               -> album{name, picUrl, artist} + songs[]
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -71,7 +78,7 @@ static class Eapi
     static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", ""); }
 }
 
-// ---- NetEase: requests, audio url, liveness check ----
+// ---- NetEase: requests, song list, audio url ----
 static class Ne
 {
     const string UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
@@ -80,6 +87,10 @@ static class Ne
     // highest first: without login the server walks down to what the account allows
     public static readonly string[] Levels = { "jymaster", "hires", "lossless", "exhigh", "higher", "standard" };
     public const string LevelDefault = "exhigh";
+    // /api/v3/song/detail: 500 ids per request works, 1000 comes back empty (measured 27.11.2026)
+    const int Batch = 500;
+    // more rows than this in one answer would choke the window; playlists up to 11000 songs exist
+    const int MaxRows = 2000;
 
     static Dictionary<string, string> store;
     static readonly object Lock = new object();
@@ -182,6 +193,220 @@ static class Ne
         }
     }
 
+    // ---- share link / share text -> kind ("song" | "playlist" | "album") + id ----
+    public static string Parse(string input, out string kind)
+    {
+        kind = null;
+        input = (input ?? "").Trim();
+        if (input.Length == 0 || input.Length > 500) throw new UserError("neLink");
+        if (Regex.IsMatch(input, @"^\d{5,}$")) { kind = "song"; return input; }         // a bare number is a song id
+        var host = Regex.Match(input, @"https?://([^/?#\s]+)", RegexOptions.IgnoreCase);
+        if (!host.Success)
+        {
+            if (input.IndexOf("music.163.com", StringComparison.OrdinalIgnoreCase) < 0) throw new UserError("neLink");
+        }
+        else
+        {
+            string h = host.Groups[1].Value.ToLowerInvariant();
+            if (h == "163cn.tv")                                                        // short link: follow to the real address
+            {
+                input = Resolve(input);
+                var h2 = Regex.Match(input, @"https?://([^/?#\s]+)", RegexOptions.IgnoreCase);
+                if (h2.Success) h = h2.Groups[1].Value.ToLowerInvariant();
+            }
+            // NetEase hosts only: otherwise "song?id=" inside a foreign url would be taken for our song
+            if (!(h == "music.163.com" || h.EndsWith(".music.163.com"))) throw new UserError("neLink");
+        }
+        if (Regex.IsMatch(input, @"/(playlist|toplist)\b|[?&]playlist=|\bdiscover/toplist", RegexOptions.IgnoreCase)) kind = "playlist";
+        else if (Regex.IsMatch(input, @"/album\b|[?&]album=", RegexOptions.IgnoreCase)) kind = "album";
+        else kind = "song";
+        var m = Regex.Match(input, @"[?&]id=(\d{5,})", RegexOptions.IgnoreCase);
+        if (!m.Success) m = Regex.Match(input, @"/(?:song|playlist|album|toplist)/(\d{5,})", RegexOptions.IgnoreCase);
+        if (!m.Success) m = Regex.Match(input, @"song[^\d]{0,12}(\d{5,})", RegexOptions.IgnoreCase);
+        if (!m.Success) throw new UserError("neLink");
+        return m.Groups[1].Value;
+    }
+
+    // follow up to 3 redirects (163cn.tv); returns the last address, or the original one if there was none
+    static string Resolve(string url)
+    {
+        for (int hop = 0; hop < 3; hop++)
+        {
+            string next = null;
+            try
+            {
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+                var rq = (HttpWebRequest)WebRequest.Create(url);
+                rq.Method = "GET"; rq.AllowAutoRedirect = false;
+                rq.UserAgent = UA; rq.Timeout = 10000; rq.ReadWriteTimeout = 10000;
+                using (var rs = (HttpWebResponse)rq.GetResponse()) next = rs.Headers["Location"];
+            }
+            catch (WebException x)
+            {
+                var hr = x.Response as HttpWebResponse;
+                next = hr != null ? hr.Headers["Location"] : null;
+                if (next == null) { App.Log("NE resolve " + url + ": " + x.Message); break; }
+            }
+            if (string.IsNullOrEmpty(next)) break;
+            if (next.StartsWith("/")) { var u = new Uri(url); next = u.Scheme + "://" + u.Host + next; }
+            App.Log("NE resolve " + url + " -> " + next);
+            url = next;
+            if (url.IndexOf("music.163.com", StringComparison.OrdinalIgnoreCase) >= 0) break;
+        }
+        return url;
+    }
+
+    // song id only (the /api/ne/url route); playlists and albums go through Ne.List
+    public static string SongId(string input)
+    {
+        string kind;
+        string id = Parse(input, out kind);
+        if (kind != "song") throw new UserError("neNotSong", kind);
+        return id;
+    }
+
+    // what a link resolves to: title, author, cover and the song ids
+    class Meta
+    {
+        public string Title = "", By = "", Pic = "";
+        public List<string> Ids = new List<string>();
+    }
+
+    // playlist / album / song -> meta + ids, or null when the id is not that kind of thing
+    static Meta Fetch(string kind, string id)
+    {
+        var m = new Meta();
+        if (kind == "album")
+        {
+            var d = Call("/api/v1/album/" + id, new Dictionary<string, object>());
+            var a = One(d, "album");
+            if (a == null) return null;
+            m.Title = Str(a, "name") ?? "";
+            m.Pic = Str(a, "picUrl") ?? "";
+            var ar = One(a, "artist");
+            m.By = ar != null ? (Str(ar, "name") ?? "") : "";
+            foreach (var s in Each(d, "songs")) m.Ids.Add(Id(s));
+        }
+        else if (kind == "playlist")
+        {
+            var d = Call("/api/v6/playlist/detail", new Dictionary<string, object> { { "id", id }, { "n", 0 }, { "s", 0 } });
+            var p = One(d, "playlist");
+            if (p == null) return null;
+            m.Title = Str(p, "name") ?? "";
+            m.Pic = Str(p, "coverImgUrl") ?? "";
+            var cr = One(p, "creator");
+            m.By = cr != null ? (Str(cr, "nickname") ?? "") : "";
+            // trackIds holds every song (measured: 1060 and 1239 for big playlists); tracks is empty at n=0
+            foreach (var t in Each(p, "trackIds")) m.Ids.Add(Id(t));
+            if (m.Ids.Count == 0) foreach (var t in Each(p, "tracks")) m.Ids.Add(Id(t));
+        }
+        else
+        {
+            var c = new StringBuilder("[{\"id\":\"").Append(id).Append("\"}]");
+            var d = Call("/api/v3/song/detail", new Dictionary<string, object> { { "c", c.ToString() } });
+            var s = Each(d, "songs").FirstOrDefault();
+            if (s == null) return null;                          // not a song at all (a missing id comes back only in privileges)
+            var it = Row(id, s, Each(d, "privileges").FirstOrDefault());
+            m.Title = (string)it["title"];
+            m.By = (string)it["artist"];
+            m.Pic = (string)it["pic"];
+            m.Ids.Add(id);
+        }
+        return m.Ids.Count == 0 ? null : m;
+    }
+
+    // ---- playlist / album / song -> rows: what can be downloaded and at what bitrate ----
+    // { kind, id, title, by, pic, total, logged, cut, free,
+    //   items:[ { ref:"ne:<id>", id, state:"ok|vip|gone", title, artist, album, dur, fee, st, pl, maxbr, fl, dl, pic } ] }
+    public static Dictionary<string, object> List(string input)
+    {
+        string kind;
+        string id = Parse(input, out kind);
+        var m = Fetch(kind, id);
+        if (m == null && kind == "song")                       // a bare number may also be a playlist id
+        {
+            App.Log("NE list: " + id + " is not a song, trying it as a playlist");
+            m = Fetch("playlist", id);
+            if (m != null) kind = "playlist";
+        }
+        if (m == null) throw new UserError("neGone");
+        int total = m.Ids.Count;
+        if (m.Ids.Count > MaxRows) m.Ids = m.Ids.GetRange(0, MaxRows);
+        var items = Detail(m.Ids);
+        long free = -1;
+        try { free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(App.Root))).AvailableFreeSpace; } catch { }
+        int ok = 0;
+        foreach (var r in items) if ((string)r["state"] == "ok") ok++;
+        App.Log("NE list " + kind + " " + id + " «" + m.Title + "»: " + total + " songs, can download " + ok + " of " + items.Count);
+        return new Dictionary<string, object> {
+            { "kind", kind }, { "id", id }, { "title", m.Title }, { "by", m.By }, { "pic", m.Pic },
+            { "total", total }, { "logged", LoggedIn }, { "items", items },
+            { "cut", total > items.Count }, { "free", free } };
+    }
+
+    // ids -> rows, Batch per request. The answer also carries privileges: st<0 = no rights, pl = playable bitrate.
+    // A deleted id comes back only in privileges (st -200) -- that is why the merge walks the request, not the answer.
+    static List<Dictionary<string, object>> Detail(List<string> ids)
+    {
+        var rows = new List<Dictionary<string, object>>();
+        for (int from = 0; from < ids.Count; from += Batch)
+        {
+            var part = ids.GetRange(from, Math.Min(Batch, ids.Count - from));
+            var c = new StringBuilder("[");
+            for (int i = 0; i < part.Count; i++)
+            {
+                if (i > 0) c.Append(',');
+                c.Append("{\"id\":\"").Append(part[i]).Append("\"}");
+            }
+            c.Append(']');
+            var d = Call("/api/v3/song/detail", new Dictionary<string, object> { { "c", c.ToString() } });
+            var songs = new Dictionary<string, Dictionary<string, object>>();
+            foreach (var s in Each(d, "songs")) songs[Id(s)] = s;
+            var privs = new Dictionary<string, Dictionary<string, object>>();
+            foreach (var p in Each(d, "privileges")) privs[Id(p)] = p;
+            foreach (string id in part)
+            {
+                Dictionary<string, object> s, p;
+                songs.TryGetValue(id, out s);
+                privs.TryGetValue(id, out p);
+                rows.Add(Row(id, s, p));
+            }
+            if (from + Batch < ids.Count) Thread.Sleep(300);   // no burst of requests
+        }
+        return rows;
+    }
+
+    static Dictionary<string, object> Row(string id, Dictionary<string, object> s, Dictionary<string, object> p)
+    {
+        int st = p != null ? Int(p, "st") : s != null ? Int(s, "st") : -200;
+        int pl = p != null ? Int(p, "pl") : 0;
+        var ar = new List<string>();
+        if (s != null)
+        {
+            object a;
+            if (s.TryGetValue("ar", out a) || s.TryGetValue("artists", out a))
+                if (a is IEnumerable)
+                    foreach (var x in ((IEnumerable)a).OfType<Dictionary<string, object>>())
+                    {
+                        string n = Str(x, "name");
+                        if (n != null) ar.Add(n);
+                    }
+        }
+        var al = s != null ? (One(s, "al") ?? One(s, "album")) : null;
+        double dt = s != null ? Num(s, "dt") : 0;
+        string state = st < 0 ? "gone" : pl <= 0 ? "vip" : "ok";
+        return new Dictionary<string, object> {
+            { "ref", "ne:" + id }, { "id", id }, { "state", state },
+            { "title", s != null ? (Str(s, "name") ?? "") : "" },
+            { "artist", string.Join(", ", ar.ToArray()) },
+            { "album", al != null ? (Str(al, "name") ?? "") : "" },
+            { "dur", Math.Round(dt / 1000.0) },
+            { "fee", s != null ? Int(s, "fee") : (p != null ? Int(p, "fee") : 0) },
+            { "st", st }, { "pl", pl }, { "maxbr", p != null ? Int(p, "maxbr") : 0 },
+            { "fl", p != null ? Int(p, "fl") : 0 }, { "dl", p != null ? Int(p, "dl") : 0 },
+            { "pic", al != null ? (Str(al, "picUrl") ?? "") : "" } };
+    }
+
     // ---- audio url: ids ("[1,2]" or "1,2") + level; check — verify the url really serves bytes ----
     // { ok, asked, logged, items:[ { id, state:"ok|vip|gone|sign|fail", code, level, br, sr, size, md5, type,
     //                                expi, url, down (server lowered the level), trial, check } ] }
@@ -247,30 +472,20 @@ static class Ne
         catch (Exception e) { App.Log("NE check " + url + ": " + e.Message); return new Dictionary<string, object> { { "status", 0 }, { "error", e.Message } }; }
     }
 
-    // ---- share link / share text -> song id. Step 2 turns this into Parse() with playlists and albums ----
-    public static string SongId(string input)
-    {
-        input = (input ?? "").Trim();
-        if (input.Length == 0 || input.Length > 500) throw new UserError("neLink");
-        if (Regex.IsMatch(input, @"^\d{5,}$")) return input;                            // a bare number is a song id
-        // a link: NetEase hosts only, otherwise "song?id=" inside a foreign url would be taken for our song
-        var host = Regex.Match(input, @"https?://([^/?#\s]+)", RegexOptions.IgnoreCase);
-        if (host.Success)
-        {
-            string h = host.Groups[1].Value.ToLowerInvariant();
-            if (h == "163cn.tv") throw new UserError("neShort");                       // short link — step 2 (needs a redirect)
-            if (!(h == "music.163.com" || h.EndsWith(".music.163.com"))) throw new UserError("neLink");
-        }
-        else if (input.IndexOf("music.163.com", StringComparison.OrdinalIgnoreCase) < 0) throw new UserError("neLink");
-        if (Regex.IsMatch(input, @"/(playlist|album|toplist)\b|[?&](playlist|album|toplist)", RegexOptions.IgnoreCase) ||
-            Regex.IsMatch(input, @"discover/toplist", RegexOptions.IgnoreCase))
-            throw new UserError("neList");                                             // playlists / albums / charts — step 2
-        var m = Regex.Match(input, @"song[^\d]{0,12}(\d{5,})|[?&]id=(\d{5,})", RegexOptions.IgnoreCase);
-        if (m.Success) return m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
-        throw new UserError("neLink");
-    }
-
     // ---- helpers ----
+    // one sub-object ("playlist", "album", "creator") or null
+    static Dictionary<string, object> One(Dictionary<string, object> d, string k)
+    {
+        object v;
+        return d != null && d.TryGetValue(k, out v) ? v as Dictionary<string, object> : null;
+    }
+    // the list under a key ("songs", "trackIds", "privileges"); empty when the key is absent
+    static IEnumerable<Dictionary<string, object>> Each(Dictionary<string, object> d, string k)
+    {
+        object v;
+        var list = d != null && d.TryGetValue(k, out v) ? v as IEnumerable : null;
+        return list == null ? new Dictionary<string, object>[0] : list.OfType<Dictionary<string, object>>();
+    }
     static string Norm(string ids)
     {
         ids = ids.Trim();
