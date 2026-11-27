@@ -35,7 +35,7 @@ nexus = https://www.nexusmods.com/needforspeedheat/mods/821
 youtube_video =
 
 # --- адрес сайта (SEO: canonical, hreflang, sitemap, картинка в превью ссылки) ---
-base_url = https://leonredfish.github.io/HeatSoundtrack/
+base_url = https://kotovskivan.github.io/HeatSoundtrack/
 
 # --- языки: первый — главный (корень сайта), остальные — /en/ /de/ ... ; x-default — для всех прочих стран.
 #     Те же, что у NFS Own Music: ссылка «Все игры» ведет на страницу того же языка. ---
