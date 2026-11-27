@@ -59,6 +59,7 @@ ss = Program ücretli bir sertifikayla imzalı değil, bu yüzden SmartScreen uy
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Yenilikler
+log 1.0.1 = NetEase Cloud Music: QR kodla ya da cookie ile kendi hesabın, kalite kayıpsızdan Hi-Res’e ve master’a kadar. Derlemenin tuttuğu dosyalar için **Yer aç** düğmesi. Pencere artık Edge hesabındaki eklentileri yüklemiyor.
 log 1.0 = İlk sürüm: beş yerde yeni parça olarak kendi şarkıların, GO'da drop ile yarış başlangıcı, garajdan çıkış, her şarkının sesi, Anlatıcısız, YouTube / YT Music ve Spotify, profiller, 14 dil.
 
 # --- bottom ---

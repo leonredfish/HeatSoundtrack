@@ -59,6 +59,7 @@ ss = O programa não é assinado com certificado pago, por isso o SmartScreen av
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Novidades
+log 1.0.1 = NetEase Cloud Music: sua própria conta por código QR ou cookie, qualidade até sem perdas, Hi-Res ou master. Botão **Liberar espaço** para os arquivos que a compilação guarda. A janela não carrega mais extensões da sua conta do Edge.
 log 1.0 = Primeira versão: suas músicas como faixas novas em cinco lugares, largada com o drop no GO, saída da garagem, volume de cada música, Sem narrador, YouTube / YT Music e Spotify, perfis, 14 idiomas.
 
 # --- bottom ---

@@ -59,6 +59,7 @@ ss = Das Programm ist nicht mit einem kostenpflichtigen Zertifikat signiert, des
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Was ist neu
+log 1.0.1 = NetEase Cloud Music: dein eigenes Konto per QR-Code oder Cookie, Qualität bis verlustfrei, Hi-Res oder Master. **Speicher freigeben** für die Dateien, die der Build behält. Das Fenster lädt keine Erweiterungen aus dem Edge-Konto mehr.
 log 1.0 = Erste Version: eigene Songs als neue Tracks an fünf Orten, Rennstart auf GO, Garagenausfahrt, Lautstärke pro Song, Ohne Sprecher, YouTube / YT Music und Spotify, Profile, 14 Sprachen.
 
 # --- bottom ---

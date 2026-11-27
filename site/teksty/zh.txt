@@ -59,6 +59,7 @@ ss = 程序没有付费证书签名，所以 SmartScreen 会发出警告。点�
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新内容
+log 1.0.1 = 网易云音乐：扫码或粘贴 Cookie 登录你自己的账号，音质最高可到无损 / Hi-Res / 母带。新增 **释放空间** 按钮，清理构建保留的中间文件。窗口不再加载 Edge 账号里的扩展。
 log 1.0 = 首次发布：自己的歌作为新曲目用于五个场景、GO 时起 Drop 的比赛起步、驶出车库、每首歌的音量、关闭旁白、YouTube / YT Music 和 Spotify、配置、14 种语言。
 
 # --- bottom ---

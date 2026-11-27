@@ -58,6 +58,7 @@ ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScre
 
 # --- muutokset: yksi rivi jokaiselle versiolle sajt.txt:n «versions»-rivistä ---
 log_h = Muutokset
+log 1.0.1 = NetEase Cloud Music: oma tili QR-koodilla tai evästeellä, laatu häviöttömästä Hi-Resiin ja masteriin. **Vapauta tilaa** -painike tiedostoille, jotka build pitää. Ikkuna ei enää lataa Edge-tilin laajennuksia.
 log 1.0 = Ensimmäinen julkaisu: omat biisit uusina kappaleina viidessä paikassa, kisan lähtö dropilla GO:ssa, tallista lähtö, jokaisen biisin äänenvoimakkuus, Ei kertojaa, YouTube / YT Music ja Spotify, profiilit, 14 kieltä.
 
 # --- alaosa ---

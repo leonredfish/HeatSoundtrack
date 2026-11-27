@@ -59,6 +59,7 @@ ss = 유료 인증서로 서명하지 않아서 SmartScreen이 경고합니다. 
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 새로운 소식
+log 1.0.1 = NetEase Cloud Music: QR 코드나 쿠키로 내 계정, 음질은 무손실·Hi-Res·마스터까지. 빌드가 보관하는 파일을 위한 **공간 확보** 버튼. 창이 더 이상 Edge 계정의 확장을 불러오지 않아요.
 log 1.0 = 첫 릴리스: 내 노래를 새 트랙으로 다섯 곳에, GO에 드롭이 터지는 레이스 스타트, 차고 출발, 노래마다 볼륨, 내레이터 끄기, YouTube / YT Music과 Spotify, 프로필, 14개 언어.
 
 # --- bottom ---
