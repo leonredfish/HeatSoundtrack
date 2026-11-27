@@ -12,6 +12,9 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 - **Song volume** 0–300 % with Auto and overload protection. **Mute narrator** — Ana, in-drive chatter and the menu narrator go quiet; cutscenes stay.
 - Songs from **YouTube / YT Music** (a song, a playlist, an album, many links or a .txt list, via yt-dlp) and from **Spotify**
   (a link or a .csv from exportify.app — only the list comes from Spotify, the songs are downloaded from YT Music).
+- Songs from **NetEase Cloud Music** (网易云音乐): a link to a song, an album or a playlist — the songs are downloaded
+  from NetEase with **your own account**, so the quality is whatever the account allows: lossless FLAC, Hi-Res or even the
+  master, picked in the window. Without sign-in, VIP tracks come back only as 128k — free tracks still download normally.
 - Turn any of the game's tracks on or off, separately for every place. Profiles — switch sets of tracks in one click.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
 - **Offline only** — mods are for single player.
@@ -37,14 +40,17 @@ into Frosty Mod Manager's mods folder. Each song is a new music asset added to t
 
 | Folder | What |
 |---|---|
-| `src/` | the program (C#) — server, game reading, audio cutting and limiter, BC7 / BCn texture codecs, mod writer, YouTube / YT Music (`Yt.cs`), Spotify (`Spotify.cs`) |
+| `src/` | the program (C#) — server, game reading, audio cutting and limiter, BC7 / BCn texture codecs, mod writer, YouTube / YT Music (`Yt.cs`), Spotify (`Spotify.cs`), NetEase Cloud Music (`Ne.cs`) |
 | `web/` | the window: HTML/JS/CSS, texts in 14 languages, Mr Dafoe font (SIL OFL) |
 | `res/` | icon |
 | `docs/` | README (14 languages) and THIRD-PARTY (shipped in the zip) |
 | `site/` | the website (`gh-pages` branch is built from it) — see `site/README.txt` |
 
 Internet use: only when you add songs by a link — YouTube / YT Music (`music.youtube.com` to find the song, `yt-dlp` to download it)
-and Spotify's public embed page for the song list of a Spotify link (no login, no API key). Nothing about the user is sent anywhere.
+and Spotify's public embed page for the song list of a Spotify link (no login, no API key). NetEase Cloud Music talks
+only to NetEase, and only when you use that button — with a cookie you paste once; it stays on this computer (`data
+e.json`).
+Nothing about the user is sent anywhere.
 
 ## Build
 
@@ -88,6 +94,7 @@ they don't go into the mod. Credits and licenses — [docs/THIRD-PARTY.txt](docs
 
 - **1.0** — first release: your songs as new tracks in five places, race start on GO, garage exit, song volume,
   Mute narrator, YouTube / YT Music and Spotify, profiles, 14 languages.
+- **Fork** — NetEase Cloud Music (网易云音乐): own-account download at lossless / Hi-Res / master quality.
 
 ## License
 

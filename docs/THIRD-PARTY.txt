@@ -42,6 +42,13 @@ Microsoft Edge — built into Windows 10/11, used for the program window.
 ---------------------------------------------------------------------
 WE LEARNED FROM
 ---------------------------------------------------------------------
+HyPlayer.NeteaseProvider — https://github.com/HyPlayer/HyPlayer.NeteaseProvider
+  Third-party client for NetEase Cloud Music (C#). License: MIT.
+  The eapi request signing of src/Ne.cs follows its EApiContractBase: the
+  "nobody…md5forencrypt" message, the "-36cd479b6b5-" separator, the AES key and
+  the shape of the "header" object; the endpoint list and the quality level names
+  follow its SongUrlApi / SongDetailApi / PlaylistTracksGetApi.
+
 Alternate Waves — https://www.nexusmods.com/needforspeedunbound/mods/340 · https://nfsmods.xyz/mod?id=6532
 The Lakeshore Sound — https://nfsmods.xyz/mod/7400
 vgmstream — https://github.com/vgmstream/vgmstream
