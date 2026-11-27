@@ -2763,6 +2763,7 @@ async function neAsk(pre) {
     if (!box) return;
     const login = st.logged
       ? `<span class="on">✓ ${esc(t("neLogged"))}${st.nickname ? " · " + esc(st.nickname) : ""}</span>`
+        + `<button data-relogin>${esc(t("neRelogin"))}</button><button data-logout>${esc(t("neLogout"))}</button>`
       : `<span class="off">⚠ ${esc(t("neNoLogin"))}</span><button data-login>${esc(t("neLoginBtn"))}</button>`;
     box.querySelector("[data-bar]").innerHTML = `<div class="ne-login">${login}</div><div class="ne-q"><span>${esc(t("neQuality"))}</span>`
       + NE_LEVELS.map(l => `<button data-q="${l}" class="${l === st.level ? "on" : ""}">${esc(neQ(l))}</button>`).join("") + `</div>`;
@@ -2847,16 +2848,24 @@ async function neAsk(pre) {
         const s = (e.clipboardData.getData("text") || "").trim();
         if (isNe(s)) { e.preventDefault(); inp.value = s; read(s); }
       });
-      b.addEventListener("click", e => {
+      b.addEventListener("click", async e => {
         const q = e.target.closest("[data-q]");
         if (q) { st.level = q.dataset.q; api("/api/ne/level", { level: st.level }).catch(() => { }); draw(); return; }
-        if (e.target.closest("[data-login]")) {
-          neLogin().then(r => {
-            if (!r) return;
-            st.logged = true; st.nickname = r.nickname || "";
-            draw();
-            if (lastUrl) read(lastUrl, true);   // privileges changed (vip rows become ok) — read the list again
-          });
+        if (e.target.closest("[data-login]") || e.target.closest("[data-relogin]")) {
+          const r = await neLogin();
+          if (!r) return;
+          st.logged = true; st.nickname = r.nickname || "";
+          draw();
+          if (lastUrl) read(lastUrl, true);   // privileges changed (vip rows become ok) — read the list again
+          return;
+        }
+        if (e.target.closest("[data-logout]")) {   // back to the free-only view; the cookie is wiped from data
+e.json
+          if (!await askYesNo({ title: t("neLoginT"), html: `<p>${t("neLogoutAsk")}</p>`, yes: t("yes"), no: t("no") })) return;
+          try { await api("/api/ne/logout", {}); } catch (err) { return showError(err); }
+          st.logged = false; st.nickname = "";
+          draw();
+          if (lastUrl) read(lastUrl, true);        // vip rows come back
         }
       });
       draw();
