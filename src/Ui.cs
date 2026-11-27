@@ -833,6 +833,17 @@ static class Ui
                 w.Json(Spot.Find(b.TryGetValue("artist", out ar) ? ar as string : null, b.TryGetValue("title", out ti) ? ti as string : null,
                                  b.TryGetValue("dur", out du) && du != null ? Convert.ToDouble(du) : 0)); return;
             }
+            case "/api/ne/url":
+            {
+                // Ne.cs step 1 (temporary, for self-testing): a NetEase song by link or by id -> audio url.
+                // {input:"https://music.163.com/song?id=…"} or {ids:"1,2"}; level — standard…jymaster (default exhigh); check — verify the url serves bytes
+                var b = r.JsonBody(); object v;
+                string input = b.TryGetValue("input", out v) ? v as string : null;
+                string ids = b.TryGetValue("ids", out v) ? v as string : null;
+                string level = b.TryGetValue("level", out v) ? v as string : null;
+                bool check = b.TryGetValue("check", out v) && v is bool && (bool)v;
+                w.Json(Ne.Urls(string.IsNullOrWhiteSpace(ids) ? Ne.SongId(input) : ids, level, check)); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();
