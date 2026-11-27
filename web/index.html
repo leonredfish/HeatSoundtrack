@@ -2713,14 +2713,15 @@ async function neAsk(pre) {
     go.disabled = !can;
   };
 
-  const read = async (url) => {
+  // keepSession: after a sign-in the server flag must not put the window back to "not signed in"
+  const read = async (url, keepSession) => {
     const v = (url || inp.value || "").trim();
     if (!v) return;
     const s = box.querySelector("[data-st]");
     s.textContent = t("neRead"); s.className = "fp-st no";
     try {
       const r = await api("/api/ne/list", { url: v });
-      meta = r; lastUrl = v; st.logged = r.logged;
+      meta = r; lastUrl = v; if (!keepSession) st.logged = r.logged;
       L.length = 0; for (const it of r.items) L.push(it);
       inp.value = "";
       draw();
@@ -2781,7 +2782,7 @@ async function neAsk(pre) {
             if (!r) return;
             st.logged = true; st.nickname = r.nickname || "";
             draw();
-            if (lastUrl) read(lastUrl);   // privileges changed (vip rows become ok) — read the list again
+            if (lastUrl) read(lastUrl, true);   // privileges changed (vip rows become ok) — read the list again
           });
         }
       });
