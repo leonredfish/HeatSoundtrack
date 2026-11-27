@@ -622,6 +622,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
       <button class="btn addb" id="addCard" data-i18n-title="addSongSub"><i>+</i><span data-i18n="addSong"></span></button>
       <button class="btn addb" id="ytCard" data-i18n-title="ytAddSub"><i>▶</i><span data-i18n="ytAdd"></span></button>
       <button class="btn addb" id="spCard" data-i18n-title="spAddSub"><i>♫</i><span data-i18n="spAdd"></span></button>
+      <button class="btn addb" id="neCard" data-i18n-title="neAddSub"><i>☁</i><span data-i18n="neAdd"></span></button>
       </div>
       <!-- кнопки «Зібрати мод» вверху больше нет (Ваня 12.11: не нужна, мешает) — сборка из пункта меню слева -->
     </div>
@@ -1032,7 +1033,7 @@ function render() {
   document.querySelectorAll("[data-vsw]").forEach(b => b.onclick = () => vsWalk(b.dataset.gow ? "go" : "vs"));
 }
 // 18.11: кнопки в панели сверху (были карточки в сетке); Enter у кнопки — это и так click
-$("addCard").onclick = () => openSong(null); $("ytCard").onclick = () => ytAsk(); $("spCard").onclick = () => spAsk();
+$("addCard").onclick = () => openSong(null); $("ytCard").onclick = () => ytAsk(); $("spCard").onclick = () => spAsk(); $("neCard").onclick = () => neAsk();
 // ---------- превью 30 с (Deezer / iTunes) прямо в окне ----------
 let playing = null;
 function pvMarks() {
@@ -2644,6 +2645,152 @@ $("rpDrop").onclick = e => { if (!rp.audio) { e.preventDefault(); $("songFile").
 $("songFile").onchange = e => { const f = e.target.files[0]; if (f) { if (!rp.open) openSong(null, f); else takeFile(f); } e.target.value = ""; };
 $("rpX").onclick = tryCloseSong; $("rpDim").onclick = tryCloseSong;
 
+// ---------- NetEase Cloud Music: link -> song list -> Music\<n>\ ----------
+// Step 4: the user's own account (cookie) unlocks the high quality levels, songs are downloaded one by one.
+// The list arrives in one request with a per-song verdict (ok / vip / gone), so there is no per-row matching here.
+const isNe = u => /^https?:\/\/([A-Za-z0-9-]+\.)?music\.163\.com\//i.test(u || "") || /^https?:\/\/163cn\.tv\//i.test(u || "");
+const NE_LEVELS = ["jymaster", "hires", "lossless", "exhigh", "standard"];
+const neQ = lv => t("neQ_" + (lv || "exhigh"));
+// what the privileges allow, in short: maxbr 999000 means lossless is possible
+const neMax = br => br >= 999000 ? t("neQ_lossless") : br >= 320000 ? "320k" : br >= 192000 ? "192k" : br > 0 ? "128k" : "?";
+
+async function neLogin() {
+  let text = "";
+  const ok = await askYesNo({ title: t("neLoginT"), yes: t("neLoginGo"), no: t("cancel"), tall: true,
+    html: `<p>${t("neLoginHtml")}</p><div class="fp-path"><textarea data-in rows="4" spellcheck="false" placeholder="MUSIC_U=…; __csrf=…"></textarea></div>`,
+    onOpen: (b) => { const ta = b.querySelector("[data-in]"); ta.oninput = () => { text = ta.value; }; setTimeout(() => ta.focus(), 80); } });
+  if (!ok || !text.trim()) return null;
+  try {
+    const r = await api("/api/ne/login", { cookie: text });
+    note("✓ " + esc(t("neLogged")) + (r.nickname ? " · " + esc(r.nickname) : ""));
+    return r;
+  } catch (e) { await showError(e); return null; }
+}
+
+async function neAsk(pre) {
+  if (playing) stopPreview();
+  const L = [];
+  let box = null, inp = null, close = null, meta = null, lastUrl = "", st = { logged: false, level: "lossless", nickname: "" };
+  try { Object.assign(st, await api("/api/ne/status", {})); } catch { }
+
+  const row = (x, i) => {
+    const cls = x.state === "gone" ? " bad" : x.state === "vip" ? " warn" : "";
+    let tag;
+    if (x.have) tag = `<span class="yt-tag ok">${esc(t("neHaveTag"))}</span>`;
+    else if (x.state === "gone") tag = `<span class="yt-tag bad">${esc(t("neState_gone"))}</span>`;
+    else if (x.state === "vip") tag = `<span class="yt-tag warn">${esc(t("neState_vip"))}</span>`;
+    else tag = `<span class="yt-tag ok">${esc(neMax(x.maxbr))}</span>`;
+    return `<div class="yt-row${cls}${x.have ? " off" : ""}"><span class="n">${i + 1}</span>`
+      + (x.pic ? `<img src="${esc(x.pic)}?param=76y76" alt="" loading="lazy">` : `<span class="ph">♪</span>`)
+      + `<div class="tx"><div class="m">${esc(x.title || "?")}${x.dur ? " · " + ytLen(x.dur) : ""}</div>`
+      + `<div class="s">${esc(x.artist || "")}${x.album ? " · " + esc(x.album) : ""}</div></div>${tag}</div>`;
+  };
+
+  const draw = () => {
+    if (!box) return;
+    const login = st.logged
+      ? `<span class="on">✓ ${esc(t("neLogged"))}${st.nickname ? " · " + esc(st.nickname) : ""}</span>`
+      : `<span class="off">⚠ ${esc(t("neNoLogin"))}</span><button data-login>${esc(t("neLoginBtn"))}</button>`;
+    box.querySelector("[data-bar]").innerHTML = `<div class="ne-login">${login}</div><div class="ne-q"><span>${esc(t("neQuality"))}</span>`
+      + NE_LEVELS.map(l => `<button data-q="${l}" class="${l === st.level ? "on" : ""}">${esc(neQ(l))}</button>`).join("") + `</div>`;
+    box.querySelector("[data-list]").innerHTML = L.map(row).join("");
+    const can = L.filter(x => x.state === "ok" && !x.have).length;
+    const have = L.filter(x => x.have).length;
+    const vip = L.filter(x => x.state === "vip").length;
+    const gone = L.filter(x => x.state === "gone").length;
+    const parts = [];
+    if (meta) parts.push(t("neTotal", { n: meta.total }));
+    if (can) parts.push(t("neCanN", { k: can }));
+    if (have) parts.push(t("neHaveN", { k: have }));
+    if (vip) parts.push(t("neVipN", { k: vip }));
+    if (gone) parts.push(t("neGoneN", { k: gone }));
+    if (meta && meta.cut) parts.push(t("neCut", { n: L.length, m: meta.total }));
+    const s = box.querySelector("[data-st]");
+    s.textContent = parts.join(" · ");
+    s.className = "fp-st" + (vip || gone ? " no" : "");
+    const go = box.querySelector("[data-go]");
+    go.textContent = can ? t("neGoAll", { n: can }) : t("neGoNone");
+    go.disabled = !can;
+  };
+
+  const read = async (url) => {
+    const v = (url || inp.value || "").trim();
+    if (!v) return;
+    const s = box.querySelector("[data-st]");
+    s.textContent = t("neRead"); s.className = "fp-st no";
+    try {
+      const r = await api("/api/ne/list", { url: v });
+      meta = r; lastUrl = v; st.logged = r.logged;
+      L.length = 0; for (const it of r.items) L.push(it);
+      inp.value = "";
+      draw();
+    } catch (e) { s.textContent = errText(e); s.className = "fp-st no"; }
+  };
+
+  const run = async () => {
+    const todo = L.filter(x => x.state === "ok" && !x.have);
+    if (!todo.length) return;
+    if (!await askYesNo({ title: t("neT"), yes: t("neGo"), no: t("cancel"),
+      html: `<p>${t("neGoHtml", { n: todo.length })}</p><p>${esc(t("neQuality"))}: <b>${esc(neQ(st.level))}</b></p>` })) return;
+    if (close) { close(true); box = null; }   // close this window first: syncMusic() skips while a dialog is open
+    let stop = false, done = 0; const fail = [];
+    showBusy(t("neT"), "", { label: t("ytStop"), fn: () => { stop = true; updateBusy(t("ytStopping")); } });
+    for (const x of todo) {
+      if (stop) break;
+      const nm = (x.artist ? x.artist + " — " : "") + x.title;
+      updateBusy(t("ytStep", { n: done + 1, m: todo.length, a: nm }), 100 * done / todo.length);
+      try {
+        const r = await api("/api/ne/download", { id: x.id, level: st.level, title: x.title, artist: x.artist, pic: x.pic });
+        x.have = true; done++;
+        busyLog("✓ " + nm + " — " + (r.level || "") + " " + (r.type || ""), "ok");
+      } catch (e) {
+        const m = (x.title || x.id) + ": " + errText(e);
+        fail.push(m); busyLog("✕ " + m, "err");
+        if (e.key === "neNet" || e.key === "busy") break;   // no connection / another download — no point going on
+      }
+      draw();
+    }
+    hideBusy();
+    await syncMusic();
+    draw();
+    const msg = [];
+    if (done) msg.push(t("neAdded", { n: done, build: t("build") }));
+    if (fail.length) msg.push(esc(t("musicFail", { a: fail.join(", ") })));
+    if (msg.length) note(msg.join("<br>"));
+  };
+
+  await askYesNo({ title: t("neT"), yes: t("close"), no: null, tall: true,
+    html: `<p>${t("neHtml")}</p>`
+      + `<div class="fp-path"><input data-in spellcheck="false" placeholder="https://music.163.com/playlist?id=…"><button data-add>${esc(t("neGo"))}</button></div>`
+      + `<div class="ne-bar" data-bar></div><div class="yt-list" data-list></div><div class="fp-st" data-st></div>`
+      + `<div class="fp-path"><button data-go disabled></button></div>`,
+    onOpen: (b, done) => {
+      box = b; inp = b.querySelector("[data-in]"); close = done;
+      b.querySelector("[data-add]").onclick = () => read();
+      b.querySelector("[data-go]").onclick = run;
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); read(); } };
+      inp.addEventListener("paste", e => {   // a pasted share text or link: read it right away
+        const s = (e.clipboardData.getData("text") || "").trim();
+        if (isNe(s)) { e.preventDefault(); inp.value = s; read(s); }
+      });
+      b.addEventListener("click", e => {
+        const q = e.target.closest("[data-q]");
+        if (q) { st.level = q.dataset.q; api("/api/ne/level", { level: st.level }).catch(() => { }); draw(); return; }
+        if (e.target.closest("[data-login]")) {
+          neLogin().then(r => {
+            if (!r) return;
+            st.logged = true; st.nickname = r.nickname || "";
+            draw();
+            if (lastUrl) read(lastUrl);   // privileges changed (vip rows become ok) — read the list again
+          });
+        }
+      });
+      draw();
+      if (pre) { inp.value = pre; read(pre); pre = null; }
+      setTimeout(() => inp.focus(), 80);
+    } });
+}
+
 // файлы мышкой: на «Добавить песню» — новая песня; в панель — взять файл (картинка — в обложку)
 addEventListener("dragover", e => e.preventDefault());
 addEventListener("drop", e => { e.preventDefault(); if (!e._done) dropAny(e); });   // файлы / ссылку бросили мимо карточек — dropAny
@@ -2651,6 +2798,7 @@ addEventListener("drop", e => { e.preventDefault(); if (!e._done) dropAny(e); })
 document.querySelector(".main").addEventListener("dragover", e => { const c = e.target.closest(".addb"); document.querySelectorAll(".addb").forEach(x => x.classList.toggle("dragto", x === c)); });
 document.querySelector(".main").addEventListener("drop", e => {
   document.querySelectorAll(".addb.dragto").forEach(x => x.classList.remove("dragto"));
+  if (e.target.closest("#neCard") && !e.dataTransfer.files.length) { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain") || ""; if (u) { e._done = true; neAsk(u); return; } }
   if (e.target.closest("#spCard") && !e.dataTransfer.files.length) { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain") || ""; if (u) { e._done = true; spAsk(u); return; } }
   if (e.target.closest("#ytCard") && !e.dataTransfer.files.length) { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain") || ""; if (u) { e._done = true; ytAsk(u); return; } }   // ссылку перетащили из браузера — окно со ссылкой в списке
   const f = e.dataTransfer.files[0]; if (!f || /\.(txt|csv|tsv)$/i.test(f.name)) return;   // .txt со ссылками — dropAny (окно YouTube)
