@@ -2688,7 +2688,7 @@ async function neLogin() {
       const startQr = async () => {
         qs.textContent = t("neQrWait"); qs.className = "fp-st";
         try {
-          const r = await api("/api/ne/qr");
+          const r = await api("/api/ne/qr", {});   // api() sends a GET without a body, and the server answers POST only
           if (dead) return;
           qrBox.innerHTML = neQrSvg(r.url, 220);
           qs.textContent = t("neQrScan");
