@@ -1042,14 +1042,19 @@ function pvMarks() {
   document.querySelectorAll(".pv").forEach(b => { const k = b.closest(".card").dataset.k.slice(2), on = k === playing; b.classList.toggle("on", on); b.textContent = on ? "❚❚" : "▶"; });
   document.querySelectorAll(".card .pbar i").forEach(i => { if (i.id !== "pb-" + playing) i.style.width = 0; });
 }
-// своя песня (Ваня 13.11) — звук программы с ПК (data\songs\<id>\song.wav) целиком с начала; трек игры — 30 с Deezer
+// a song from the Music folder is streamed from there (and decoded by the browser when the editor needs samples):
+// the 48 kHz copy under data\songs exists for the build, not for playing. Songs that never came from Music
+// (added with "+", not put into the folder yet) still fall back to that copy.
+const musicFile = p => "/api/music/file?p=" + encodeURIComponent(p);
+// своя песня (Ваня 13.11) — целиком с начала; трек игры — 30 с Deezer
 async function play(x) {
   const au = $("au"), k = x.mine ? x.id : x.slot;
   if (playing === k) { au.pause(); playing = null; pvMarks(); return; }
   stopPanel(); au.pause(); playing = k; pvMarks();
   try {
-    const url = x.mine ? x.audio : (await api("/api/preview?slot=" + encodeURIComponent(x.slot))).url;
+    const url = x.mine ? (x.src ? musicFile(x.src) : x.audio) : (await api("/api/preview?slot=" + encodeURIComponent(x.slot))).url;
     if (playing !== k) return;
+    if (!url) { playing = null; pvMarks(); note(esc(t("noAudioMsg"))); return; }
     au.src = url; await au.play();
   } catch (e) { if (playing === k) { playing = null; pvMarks(); } note(esc(t(x.mine ? "err_crash" : "err_noPreview"))); }
 }
@@ -1057,6 +1062,7 @@ function stopPreview() { $("au").pause(); playing = null; pvMarks(); }
 $("au").addEventListener("timeupdate", () => { const au = $("au"); if (!playing || !au.duration) return; const w = (100 * au.currentTime / au.duration) + "%";
   document.querySelectorAll(".card .pbar i").forEach(i => { if (i.id === "pb-" + playing) i.style.width = w; }); });   // песня может быть в хабе и в разделах мест
 $("au").addEventListener("ended", stopPreview);
+$("au").addEventListener("error", () => { if (playing) { playing = null; pvMarks(); note(esc(t("noAudioMsg"))); } });   // the file under Music is gone
 const itemByKey = k => k.startsWith("s:") ? songs.find(s => s.id === k.slice(2)) : tracks.find(x => x.slot === k.slice(2));
 
 // ---------- профили: набор треков игры + какие свои песни включены; сами песни общие ----------
@@ -1434,7 +1440,7 @@ const RP_BLOCKS = ".rp-h, .drop, .rp-top, .wave, .rp-vol, .parts, .rp-row";   //
 function openSong(song, file) {
   stopPanel(); if (playing) stopPreview();
   Object.assign(rp, { open: true, song, id: song ? song.id : null, file: song ? song.file : "", fileObj: null, dur: song ? song.dur : 0,
-    peaks: null, audio: song ? song.audio : null, img: null, imgChanged: false, covMode: song && song.cover ? "img" : "gen",
+    peaks: null, audio: song ? (song.src ? musicFile(song.src) : song.audio) : null, img: null, imgChanged: false, covMode: song && song.cover ? "img" : "gen",
     f: Object.fromEntries(CTX.map(c => [c, song ? !!song[c] : true])),
     vol: song && song.vol != null ? song.vol : 1, lim: !(song && song.lim === false), lufs: null,   // новая песня — играет везде
     vsStart: song && song.vsStart != null && song.vsStart >= 0 ? song.vsStart : -1, vsFi: song && song.vsFi > 0 ? song.vsFi : 0, vsFo: song && song.vsFo != null ? song.vsFo : VS_FO, vsA: null, zv: null,   // выезд (19.11): старт −1 — авто; зум — вся песня
@@ -1446,16 +1452,22 @@ function openSong(song, file) {
   rp.snap = rpSnap();   // что было при открытии — закрытие сверяет: поменяли → «Вийти без збереження?»
   const pan = $("rpan"), was = pan.classList.contains("show") && !pan._gl;   // уже открыта (не в анимации закрытия) — без повторной анимации
   pan.style.pointerEvents = ""; pan.classList.add("show"); $("rpDim").classList.add("show");
-  if (song && song.cover) { const im = new Image(); im.onload = () => { if (rp.song === song) { rp.img = im; drawCover(); showBody(); } }; im.src = song.cover; }
+  const big = song && (song.coverBig || song.cover);   // the panel shows the original from Music\ when there is one
+  if (big) { const im = new Image(); im.onload = () => { if (rp.song === song) { rp.img = im; drawCover(); showBody(); } }; im.src = big; }
   drawCover();
   if (file) takeFile(file);
-  else if (song && song.noAudio) { layout(); wvMsg(t("noAudioMsg")); }
-  else if (song) {
+  else if (song && (song.src || song.audio)) {
     layout(); wvMsg(t("decoding"));
-    let pcm = null;   // PCM song.wav — для авто-куска выезда (как считает сборка)
-    fetch(song.audio).then(r => r.arrayBuffer()).then(b => { try { pcm = wavPcm(b); } catch (e) {} return decode(b); }).then(async a => { await afterPan(); if (rp.song !== song) return; peaksFrom(a); rp.lufs = lufs(a); volUi(); vsTake(pcm); pcm = null; rp.goA = guessDrop(a); wvMsg(""); layout();
-      if (vsW ? vsW.k === "go" : goNeed(song) && !vsNeed(song)) vsFocus("go"); else if (vsW || vsNeed(song)) vsFocus(); }).catch(() => wvMsg(t("badFile")));
+    const url = song.src ? musicFile(song.src) : song.audio;
+    fetch(url)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(b => decode(b))                       // decode() resamples to 48 kHz, the rate the build uses
+      .then(async a => { await afterPan(); if (rp.song !== song) return; const pcm = toPcm(a);   // the same 16-bit samples the build takes from song.wav
+        peaksFrom(a); rp.lufs = lufs(a); volUi(); vsTake(pcm); rp.goA = guessDrop(a); wvMsg(""); layout();
+        if (vsW ? vsW.k === "go" : goNeed(song) && !vsNeed(song)) vsFocus("go"); else if (vsW || vsNeed(song)) vsFocus(); })
+      .catch(() => wvMsg(t("badFile")));
   }
+  else if (song) { layout(); wvMsg(t("noAudioMsg")); }
   $("rpOk").textContent = vsW ? `${t("saveNext")} ${vsW.ids.indexOf(song && song.id) + 1}/${vsW.ids.length}` : t("save");   // 19.11: по очереди — «Зберегти й далі 3/12»
   if (!was && window.hxPanel) hxPanel(pan, "in", null, RP_BLOCKS);   // 18.11 Heat: «Удар» / «Двоение» по очереди (dialog.js), панель уже на месте и заполнена
 }
@@ -1710,16 +1722,6 @@ function vsEnergy(pcm) {
   const B = SR / 10, n = Math.floor(pcm.length / 2 / B), e = new Float64Array(n);
   for (let i = 0; i < n; i++) { let s = 0; for (let j = i * B * 2, end = j + B * 2; j < end; j += 2) { const l = pcm[j], r = pcm[j + 1]; s += l * l + r * r; } e[i] = s; }
   return e;
-}
-// PCM из song.wav (заголовок пишет программа, но ищем чанк data, как Audio.ReadPcm). Копия — decodeAudioData потом заберет буфер
-function wavPcm(b) {
-  const v = new DataView(b); let p = 12;
-  while (p + 8 <= b.byteLength) {
-    const id = String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3)), sz = v.getInt32(p + 4, true);
-    if (id === "data") { const n = Math.min(sz, b.byteLength - p - 8); return new Int16Array(b.slice(p + 8, p + 8 + (n - n % 4))); }
-    p += 8 + sz + (sz & 1);
-  }
-  return null;
 }
 // окно len с с наибольшей энергией, шаг 0,1 с; равные — более раннее (Audio.VsAuto — так же)
 function vsAutoPick(e, len) {
