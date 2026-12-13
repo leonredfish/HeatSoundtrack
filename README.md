@@ -18,12 +18,17 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
   Without sign-in, VIP tracks come back only as 128k — free tracks still download normally.
 - Turn any of the game's tracks on or off, separately for every place. Profiles — switch sets of tracks in one click.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
+- **UNITE compatible:** works with the official Frosty Mod Manager 1.0.6.x that UNITE Heat runs on — each of your songs takes the place
+  of a game track, the music lists are built on top of UNITE. Heat from Steam — Frosty 1.0.6.3; put Heat Soundtrack below UNITE. Tested in game: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 - **Offline only** — mods are for single player.
 
 **Download:** [**HeatSoundtrack.zip** (latest)](https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip) ·
-**Website:** https://kotovskivan.github.io/HeatSoundtrack/ (14 languages) ·
+**Also on:** [Nexus Mods](https://www.nexusmods.com/needforspeedheat/mods/821) · [NFSMods](https://nfsmods.xyz/mod/8202) · [NFSAddons](https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html)
+**Guide with screenshots:** [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3843273992)
+
+**Website:** [UA](https://kotovskivan.github.io/HeatSoundtrack/) · [EN](https://kotovskivan.github.io/HeatSoundtrack/en/) · [DE](https://kotovskivan.github.io/HeatSoundtrack/de/) · [ES](https://kotovskivan.github.io/HeatSoundtrack/es/) · [FR](https://kotovskivan.github.io/HeatSoundtrack/fr/) · [IT](https://kotovskivan.github.io/HeatSoundtrack/it/) · [PL](https://kotovskivan.github.io/HeatSoundtrack/pl/) · [PT](https://kotovskivan.github.io/HeatSoundtrack/pt/) · [TR](https://kotovskivan.github.io/HeatSoundtrack/tr/) · [RU](https://kotovskivan.github.io/HeatSoundtrack/ru/) · [ZH](https://kotovskivan.github.io/HeatSoundtrack/zh/) · [JA](https://kotovskivan.github.io/HeatSoundtrack/ja/) · [KO](https://kotovskivan.github.io/HeatSoundtrack/ko/) · [FI](https://kotovskivan.github.io/HeatSoundtrack/fi/) ·
 **All Need for Speed games:** [NFS Own Music](https://kotovskivan.github.io/NFSOwnMusic/) ·
-**NFS Unbound:** [Unbound Soundtrack](https://github.com/kotovskivan/UnboundSoundtrack)
+**NFS Unbound:** [Unbound Soundtrack](https://github.com/kotovskivan/UnboundSoundtrack) · **NFS Hot Pursuit (2010 / Remastered):** [Hot Pursuit Soundtrack](https://github.com/kotovskivan/HotPursuitSoundtrack)
 
 ## How it works
 
@@ -38,6 +43,10 @@ into Frosty Mod Manager's mods folder. Each song is a new music asset added to t
   The game picks the race intro at random among the enabled game race tracks and your songs with a race start.
 - **Garage exit:** like the game's own `vs_<song>_loop` files — a separate `<track>_VS_Loop` asset for the exit phrase (`Worker`, `Audio.Prepare` piece `V`).
 - **Mute narrator:** the voice-over phrases of `onboarding` and `narrative` (8 languages) point to a short silence; cutscenes and the police are not touched.
+- **UNITE mode (official Frosty 1.0.6.x):** its Heat executor only modifies assets that already exist and writes TOC chunks only into the Patch TOC,
+  while 215 of the 222 music chunks live only in the Data TOC. So each song replaces the wave of a game track (EBX + RES modify), its sound goes
+  into Patch-TOC chunks of in-drive chatter lines of another language (that language's table points to silence), and the mod is written as FBMOD v5
+  (`Fbmod.ToV5`). If UNITE is in the Mods folder, the four music EBX are taken from it (`Worker.UniteBase`), so UNITE's names and added songs stay.
 
 | Folder | What |
 |---|---|
@@ -61,15 +70,19 @@ Needs only Windows 10/11 (the C# compiler of .NET Framework 4.8 is built in) and
 build.cmd "C:\path\to\Frosty Mod Manager" "C:\path\to\encoder files"
 ```
 
-Output: `out\Heat Soundtrack\` — the same layout as the release zip.
+Output: `out\Heat Soundtrack\` — the same layout as the release zip. The exe is compiled as `HeatSoundtrack.exe` and renamed:
+with the assembly name "Heat Soundtrack" several antivirus engines flag it by heuristics (VirusTotal 12/69 vs 3/69, same code).
 
 - The first argument is the Frosty Mod Manager folder: `FrostySdk.dll`, `FrostyCore.dll` are compile references;
   `FrostyHash.dll`, `FrostyModSupport.dll`, `FrostyControls.dll`, `Profiles\NFSHEATSDK.dll` and `ThirdParty\` are copied next to the exe.
-- The second argument (optional) is a folder with the EA audio encoder: `Tool.exe`, `eaxmaenc.dll`, `libatrac9.dll`,
-  `libmp3lame.dll`, `msvcr120.dll`. They come from the Sound Editor plugin of Frosty Editor (HarGabt's fork) and are shipped
+- The second argument (optional) is a folder with the EA audio encoder: `Tool.exe`,
+  `libmp3lame.dll`. They come from the Sound Editor plugin of Frosty Editor (HarGabt's fork) and are shipped
   unmodified in the release zip (`app\encoder\`) — you can copy them from there.
+- `app\encoder\libatrac9.dll` is our own empty stub (`stub\`, GPL v3, no Sony code): `Tool.exe` does not start without a file of this name,
+  but does not use it for EALayer3. `build.cmd` builds it if `gcc` is on PATH (for example
+  [w64devkit](https://github.com/skeeto/w64devkit)), otherwise copy it from the release zip.
 - `vcruntime140.dll` and `vcruntime140_1.dll` (Microsoft Visual C++ runtime) are copied from `System32` into `app\frosty\`
-  (and `app\encoder\`) — so the program works on a clean Windows without the Visual C++ Redistributable.
+  — so the program works on a clean Windows without the Visual C++ Redistributable.
 - Not built by `build.cmd`: `app\yt-dlp.exe` ([yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases)) — copy it from the release zip if you need it.
 - The zip has no Visual C++ installer: if the runtime still fails to load, the program opens Microsoft's download
   ([vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)).
@@ -83,6 +96,7 @@ You also need the game's encryption key for Frosty — **NFS Heat Frosty Key**
 |---|---|
 | `Heat Soundtrack.exe` | this repository (`build.cmd`), not signed — no paid certificate |
 | `app\encoder\Tool.exe` | EA audio encoder from Frosty Editor's Sound Editor plugin (HarGabt's fork), unmodified |
+| `app\encoder\libatrac9.dll` | our own empty stub (`stub\`), no Sony code |
 | `app\frosty\ThirdParty\fifaconfig.exe` | part of Frosty Mod Manager's `ThirdParty` folder, unmodified |
 | `app\yt-dlp.exe` | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), official release, unmodified |
 
@@ -92,6 +106,8 @@ they don't go into the mod. Credits and licenses — [docs/THIRD-PARTY.txt](docs
 
 ## Changelog
 
+- **1.0.1** — UNITE compatible mode (official Frosty Mod Manager 1.0.6.x), intro on start, ⚙ Settings, Filter, Select + Actions with selected,
+  Animations on / off, Delete completely, clearer errors, emoji fix, yt-dlp 2026.11.23. SteamOS: fixed mod install error "no mods.json".
 - **1.0** — first release: your songs as new tracks in five places, race start on GO, garage exit, song volume,
   Mute narrator, YouTube / YT Music and Spotify, profiles, 14 languages.
 - **Fork** — NetEase Cloud Music (网易云音乐): own-account download at lossless / Hi-Res / master quality.
