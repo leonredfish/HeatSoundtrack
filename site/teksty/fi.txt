@@ -1,8 +1,8 @@
 # Suomi. Muoto: avain = teksti. **lihavointi**, [teksti](linkin avain sajt.txt:stä tai täysi osoite), {version} {size}, \n = rivinvaihto.
 
 # --- SEO: selaimen välilehti, Google, linkin esikatselu ---
-seo_title = Heat Soundtrack — oma musiikki NFS Heatiin (PC-modi)
-seo_desc = Lisää omat biisisi Need for Speed Heatiin uusina kappaleina pelin soundtrackin rinnalle — talli, kaupunki ja kisat, päivällä ja yöllä. Biisit myös YouTubesta / YT Musicista. Ilmainen ja avoin lähdekoodi.
+seo_title = NFS Heat -musiikkimodi — oma musiikki ja soundtrack (PC)
+seo_desc = Omat biisit Need for Speed Heatiin uusina kappaleina: talli, kaupunki ja kisat. Pelin musiikin voi pitää tai sammuttaa. YouTube ja Spotify. Ilmainen, avoin.
 og_locale = fi_FI
 lang_name = Suomi
 suggest = Tämä sivu on myös suomeksi
@@ -13,6 +13,7 @@ lang_nav = Kieli
 lead = Täysi musiikin muokkaus **Need for Speed Heatissa** omalla tavallasi: lisää omat biisisi ja pidä pelin kappaleet tai kytke ne pois — valinnan vapaus.
 soon = Tulossa pian
 download = Lataa
+dlInfo = v{version} · zip {size_c} Mt
 dlGh = zip suoraan
 dlDrive = Google Drive
 dlDriveSub = kansio, jossa zip on
@@ -26,20 +27,20 @@ f1t = Omat biisit
 f1 = mp3, flac, wav, ogg, m4a — **uusina** kappaleina omalla nimellä, pelin kappaleita korvaamatta. Jokaisen biisin äänenvoimakkuus 0–300 %, Auto ja ylikuormitussuoja mukana.
 f2t = Drop osuu GO:hon
 f2 = Kisan lähtö omalla biisillä: välivideon neljä kuvaa ja lähtölaskenta 3-2-1 soivat sen päällä, ja drop iskee heti GO!:n jälkeen. Ohjelma löytää dropin itse — voit siirtää sitä aallossa.
-f3t = Talli · Kaupunki · Kisat
+f3t = Pelipaikat
 f3 = Rastita, missä kukin biisi soi: talli, kaupunki päivällä, kaupunki yöllä, kisat päivällä, kisat yöllä. Pelin kappaleet samoin, erikseen joka paikkaan. **Tallista lähtö** — oma pätkäsi biisistä, kun ajat ulos. Profiilit eri musiikkivalikoimille.
 f4t = Yksi modi
 f4 = Rakentaa yhden modin Frosty Mod Manageriin. Pelin tiedostoja ei muuteta — kytke modi pois, ja peli on kuten ennenkin. **Ei kertojaa** — Ana ja ajon aikainen puhe vaikenevat.
 f5t = Puhdas zip
 f5 = Zipissä ei ole musiikkia eikä pelin tiedostoja: biisit ovat sinun, pelin kappaleet ja taustat luetaan omasta pelistäsi.
-f6t = YouTube · YT Music · Spotify
+f6t = Musiikkipalvelut
 f6 = Liitä linkki biisiin, soittolistaan tai albumiin — tai monta linkkiä, tai .txt-lista. Ohjelma lataa ne itse; musiikkivideon linkistä se ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Myös Spotify-linkki käy: lista tulee Spotifysta, biisit YT Musicista.
 
 # --- tarvitset ---
 need_h = Tarvitset
-n1 = **Windows 10 tai 11** — Microsoft Edge on valmiina, ikkuna käyttää sitä.
+n1 = **Windows 10 tai 11** — Microsoft Edge on valmiina, ikkuna käyttää sitä. Steam Deckille on erillinen SteamOS-zip.
 n2 = **Need for Speed Heat** — Steam tai EA app.
-n3 = **Frosty Mod Manager**, HarGabtin versio — [julkaisut](fmm). Käynnistä se kerran ja valitse peli.
+n3 = **Frosty Mod Manager**, HarGabtin versio — [julkaisut](fmm). Käynnistä se kerran ja valitse peli. Pelaatko UNITEn kanssa? Myös virallinen **1.0.6.3** käy: ohjelma kytkee UNITE-tilan itse päälle. SteamOSissa Frostyä ei tarvita: ohjelma asentaa modin itse.
 n4 = Pelin salausavain — **NFS Heat Frosty Key** [Nexus Modsissa](key): laita **NFSHEAT.key** Frosty Mod Managerin kansioon.
 
 # --- näin se toimii ---
@@ -47,18 +48,19 @@ how_h = Näin se toimii
 s1 = Pura **koko** zip tavalliseen kansioon — Työpöytä, Tiedostot, D:\Mods… Ei Program Filesiin.
 s2 = Käynnistä **Heat Soundtrack.exe**, valitse kieli ja hyväksy ehdot. Ensimmäinen käynnistys lukee pelin — muutama minuutti, vain kerran.
 s3 = **+ LISÄÄ BIISI** → valitse tiedosto → rastita, missä se soi; kisoissa tarkista drop, tallissa lähtö → **Tallenna**.
-s3yt = Tai **▶ YT MUSICISTA** → liitä linkki (biisi, soittolista, albumi), monta linkkiä tai .txt-lista → **Lataa**.
-s3ytsub = Musiikkivideon linkki — ohjelma ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Ennen soittolistaa se näyttää, montako biisiä siinä on, montako sinulla jo on, ajan ja koon; jo olemassa olevat biisit ohitetaan. .txt-lista: Nimi,Esittäjä,Linkki; (latinalaisin kirjaimin) — ohjelma näyttää esimerkkitiedoston.
+s3yt = Tai **▶ YT MUSICISTA** → liitä linkki (biisi, soittolista, albumi), monta linkkiä tai .txt-lista → **Lataa**. Spotifylla on oma painike: liitä kappaleen, albumin tai soittolistan linkki.
+s3ytsub = Musiikkivideon linkki — ohjelma ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Ennen soittolistaa se näyttää, montako biisiä siinä on, montako sinulla jo on, ajan ja koon; jo olemassa olevat biisit ohitetaan. .txt-lista: Nimi,Esittäjä,Linkki; (latinalaisin kirjaimin) — ohjelma näyttää esimerkkitiedoston. Spotify toimittaa vain soittolistan; ohjelma lataa kappaleet YT Musicista.
 s3sub = Biisit ovat ohjelman vieressä olevassa **Music**-kansiossa, jokaisella biisillä oma numeroitu kansio: Music\1\, Music\2\… Käsinkin onnistuu: uusi numeroitu kansio, jossa on biisin tiedosto ja kuva. Kansikuva on vain ohjelmaa varten — se ei mene peliin.
 s4 = **RAKENNA MODI**. Modi ilmestyy Frosty Mod Managerin listaan.
-s5 = Frosty Mod Managerissa: rastita **Heat Soundtrack**, kytke muut musiikkimodit pois, paina **Launch**.
+s5 = Frosty Mod Managerissa: rastita **Heat Soundtrack**, kytke muut musiikkimodit pois, paina **Launch**. UNITEn kanssa: pidä se päällä ja laita **Heat Soundtrack** sen alle. Steam Deckillä ohjelma asentaa modin itse; lisää Steamin käynnistysasetus ikkunasta kerran.
 off_h = Vain offline.
 off = Modit ovat yksinpeliin. Ennen kuin menet Online-tilaan, käynnistä peli **ilman modeja**. Online-pelaaminen modien kanssa voi johtaa EA-tilisi sulkemiseen.
-ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScreen varoittaa siitä. Klikkaa **Lisätietoja** → **Suorita silti**. Koodi on avointa — [GitHubissa](github) ja zipin ”source”-kansiossa.
+ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScreen varoittaa siitä. Klikkaa **Lisätietoja (More info)** → **Suorita silti (Run anyway)**. Koodi on avointa — [GitHubissa](github) ja zipin ”source”-kansiossa.
 
 # --- muutokset: yksi rivi jokaiselle versiolle sajt.txt:n «versions»-rivistä ---
 log_h = Muutokset
-log 1.0.1 = NetEase Cloud Music: oma tili QR-koodilla tai evästeellä, laatu häviöttömästä Hi-Resiin ja masteriin. **Vapauta tilaa** -painike tiedostoille, jotka build pitää. Ikkuna ei enää lataa Edge-tilin laajennuksia.
+log 1.0.2 = Tekijän 1.0.1 on yhdistetty (Steam Deck -versio, kappaleen poisto tiedoston kanssa, UNITE-tila, oma libatrac9-stubi). Uutta: kappaleet toistuvat, muokkautuvat ja näkyvät kansikuvineen suoraan **Music**-kansiosta — buildin työkopio voidaan vapauttaa.
+log 1.0.1 = Toimii virallisen Frosty 1.0.6.x:n ja UNITEn kanssa (UNITE-yhteensopiva-tila), intro käynnistäessä, ⚙ Asetukset, suodatin, Valitse + Toiminnot valituille, animaatiot päälle / pois, Poista kokonaan, selkeämmät virheet, yt-dlp 2026.11.23. Testattu pelissä: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck (SteamOS):** erillinen zip — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). Tuplaklikkaa ”First Launch” työpöytätilassa; Frosty Mod Manageria ei tarvita.\nSteamOS: modin asennuksen virhe «no mods.json» korjattu.
 log 1.0 = Ensimmäinen julkaisu: omat biisit uusina kappaleina viidessä paikassa, kisan lähtö dropilla GO:ssa, tallista lähtö, jokaisen biisin äänenvoimakkuus, Ei kertojaa, YouTube / YT Music ja Spotify, profiilit, 14 kieltä.
 
 # --- alaosa ---
@@ -108,3 +110,119 @@ hLog = Muutokset
 hLearned = Opimme näiltä
 learned1 = [Frosty Toolsuite](frosty) (CadeEvs) ja [HarGabtin NFS Unbound -forkki](hargabt) — kirjastot ja EA:n äänienkooderi.
 learned2 = [vgmstream](vgm) — miten pelin musiikki toimii; [Unbound Soundtrack](unbound) — ohjelmamme NFS Unboundiin, josta Heat Soundtrack kasvoi.
+
+# 02.12: раздел «Как установить» (Windows + Steam Deck) и плитка SteamOS в окне «Скачать» — gen.py (Claude)
+hInst = Näin asennat Heat Soundtrackin — Windows ja Steam Deck
+iErr = Jos jokin menee pieleen
+dlHowWin = Näin asennat Windowsiin →
+dlHowOs = Näin asennat Steam Deckille →
+wDl = **Lataa Heat Soundtrack**: tämän sivun yläreunan **Lataa**-painike → **GitHub** (zip suoraan) tai **Google Drive** (kansio, jossa zip on).
+wUnzip = **Pura koko zip**: oikea klikkaus tiedostoon → **Pura kaikki…** → valitse tavallinen kansio (Työpöytä, Tiedostot, D:\Mods…) → **Pura**. Ei Program Filesiin.
+wUnzipS = Älä käynnistä ohjelmaa suoraan zipin sisältä — se tarvitsee tiedostonsa vierelleen.
+wRun = Avaa purettu kansio ja kaksoisklikkaa **Heat Soundtrack.exe**.
+wRunS = Sininen ikkuna ”Windows suojasi tietokonettasi”? Klikkaa **Lisätietoja (More info)** → **Suorita silti (Run anyway)**. Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella — siinä koko syy.
+oDesk = Vaihda Deck **työpöytätilaan**: **Steam**-painike → **Power** → **Switch to Desktop** (suomenkielisessä Steamissa samat kohdat suomeksi).
+oBrowser = Avaa selain — **Firefox** tai **Chrome**. Ei vielä selainta? **Discover** (ostoskassi alapaneelissa) → hae Firefox → **Install**.
+oBrowserS = Ohjelman ikkuna avautuu tässä selaimessa — SteamOS:ssä se toimii näin, joten pidä selain asennettuna.
+oDl = Lataa **SteamOS-zip**: tällä sivulla **Lataa** → **Steam Deck**. Tiedosto menee kansioon **Downloads**.
+oUnzip = Avaa **Dolphin** (kansiokuvake paneelissa) → **Downloads** → oikea klikkaus zipiin → **Extract** → **Extract archive here**. Kansio **Heat Soundtrack** ilmestyy.
+oFirst = Avaa kansio **Heat Soundtrack** ja kaksoisklikkaa **First Launch**. Jos järjestelmä kysyy, ajetaanko se — kyllä.
+oFirstS = **Heat Soundtrack.exe** ei aukea SteamOS:ssä kaksoisklikkauksella — se on normaalia, käytä First Launchia.
+oStart = Valitse kieli → **Käynnistä**. Ensimmäinen käynnistys vie enintään minuutin: ohjelma käyttää Steamisi Protonia (ei lataa mitään) ja lisää itsensä sovellusvalikkoon. Sitten sen ikkuna aukeaa.
+oGaming = Palaa **pelitilaan** (työpöydän **Return to Gaming Mode** -kuvake) ja käynnistä peli kirjastosta tavalliseen tapaan.
+eExeOs = **Kaksoisklikkaus Heat Soundtrack.exe:hen ei tee mitään** — SteamOS:ssä normaalia: käytä **First Launchia**, myöhemmin sovellusvalikkoa (**Pelit** → **Heat Soundtrack**) tai ohjelman kansion **Launchia**.
+eLogW = **Jotain muuta**: loki on **data\log.txt** (ikkunan **Loki**-painike). Kerro, mitä teit, ja liitä lokin loppu [vikailmoitukseen](bug).
+eLogO = **Jotain muuta**: lokit ovat **data/log.txt** ja **data/steamos-start.log**. Kerro, mitä teit, ja liitä lokien loppu [vikailmoitukseen](bug).
+fFmm = **Frosty Mod Manager** (kerran): avaa [HarGabtin julkaisut](fmm) → ylin julkaisu (**Latest**) → **Assets** → **Frosty.Mod.Manager…zip** (ei Editor). Pura se tavalliseen kansioon, esimerkiksi D:\Mods\Frosty.
+fFmmS = Frosty on modien lataaja: meidän ohjelmamme rakentaa modin, Frosty kytkee sen päälle pelissä. Pelaatko UNITEn kanssa? Virallinen Frosty **1.0.6.3** käy myös — ohjelma kytkee UNITE-tilansa itse.
+fKey = **Salausavain** (kerran): lataa **NFS Heat Frosty Key** [Nexus Modsista](key) (ilmainen tili riittää) ja laita **NFSHEAT.key** Frosty Mod Managerin kansioon.
+fSetup = Käynnistä **FrostyModManager.exe**, valitse **Need for Speed Heat** ja odota, kunnes lataus on valmis — ensimmäisellä kerralla muutama minuutti. Jos se kysyy salausavainta — anna sille avaintiedosto. Sulje sitten Frosty.
+fSetupS = Windows sanoo, että DLL puuttuu (VCRUNTIME, MSVCP)? Asenna [Microsoft Visual C++ Redistributable x64](vcredist) — ohjelma tarjoaa sitä myös.
+fFirst = Valitse kieli ja hyväksy ehdot. Ohjelma löytää pelin ja Frosty Mod Managerin itse ja kysyy **”Onko tämä oikein?”** — tarkista polut ja vahvista. Ensimmäinen käynnistys lukee pelin — muutama minuutti, vain kerran.
+fFirstS = Frostya ei löytynyt? Avaa siinä ikkunassa kansio, jossa **FrostyModManager.exe** on, ja paina **Valitse tämä kansio**.
+fBuild = Paina **RAKENNA MODI** ja odota ikkunaa, jonka mukaan modi on Frosty Mod Managerin listassa.
+fLaunch = Avaa **Frosty Mod Manager** (jo auki — käynnistä uudelleen), ruksaa **Heat Soundtrack**, sammuta muut musiikkimodit ja paina **Launch**. UNITEn kanssa: pidä se päällä ja laita **Heat Soundtrack** sen alle. Ensimmäinen Launch pyytää järjestelmänvalvojan oikeuksia (”New installation detected”) — se on normaalia, hyväksy.
+fPlay = Peli käynnistyy sinun musiikillasi. **Käynnistä peli aina Frostyn Launchilla** — suoraan Steamista tai EA appista käynnistettynä se toimii ilman modeja. Vaihdoitko biisejä? Taas **RAKENNA MODI**, sitten Launch.
+fe1 = **”Frosty Mod Manageria ei ole vielä määritetty NFS Heatille”** — käynnistä Frosty kerran, valitse peli, odota latauksen loppuun, sulje se ja paina **Yritä uudelleen**.
+fe2 = **”Avain ei sovi”** — lataa avain uudelleen [Nexus Modsista](key) ja laita se vanhan tiedoston tilalle (sama nimi).
+fe3 = **”Ei pääsyä Mod Managerin kansioon”** — Frosty on Program Filesissa: siirrä se tavalliseen kansioon (Tiedostot, D:\Mods) ja valitse se kohdasta **Kansiot**.
+fe4 = **”Modin tiedostoa ei voi kirjoittaa”** — sulje Frosty Mod Manager ja paina **RAKENNA MODI** uudelleen.
+fe5 = **Pelissä soi sen oma musiikki** — peli käynnistettiin ilman Frostya, modissa ei ole ruksia tai toinen musiikkimodi on päällä.
+fe6 = **”Peli on muuttunut”** pelin päivityksen jälkeen — hae ohjelman uudempi versio tältä sivustolta.
+sKey = Lataa pelin **salausavain** [Nexus Modsista](key) (ilmainen tili riittää) — tiedosto **NFSHEAT.key**. Frosty Mod Manageria **ei tarvita** Deckillä: ohjelma asentaa modin itse.
+sTerms = Hyväksy ohjelman ikkunassa ehdot ja liitä sitten avain (32 merkkiä) tai valitse tiedosto **NFSHEAT.key**.
+sBuild = Lisää biisisi (**+ LISÄÄ BIISI** tai **▶ YT MUSICISTA**) ja paina **RAKENNA MODI**. Modi menee suoraan peliin (sen vieressä oleva ModData-kansio), pelin tiedostot eivät muutu.
+sLaunch = Kerran: ikkuna pyytää **Steamin käynnistysasetusta** — riviä, joka kytkee modin päälle. Paina **Lisää Steamiin**: ohjelma sulkee Steamin minuutiksi, lisää rivin ja avaa Steamin uudelleen. Tai **Käsin** — se näyttää vaihe vaiheelta, mihin rivi liitetään (Steam → Kirjasto → Need for Speed Heat → ⚙ → Ominaisuudet → Yleistä → Käynnistysasetukset).
+sLaunchS = Sulje peli ensin. Käynnistitkö ohjelman itse Steamista? Silloin toimii vain ”Käsin”.
+sNext = Seuraavalla kerralla: sovellusvalikko → **Pelit** → **Heat Soundtrack** (tai **Launch** sen kansiossa). Vaihdoit biisejä — taas **RAKENNA MODI**, käynnistysasetus pysyy.
+se2 = **Pelissä soi sen oma musiikki** — käynnistysasetus puuttuu Steamista: paina ohjelmassa **Käynnistysasetus** tai tarkista Ominaisuudet → Yleistä → Käynnistysasetukset.
+se3 = **”Lisää Steamiin” ei toiminut** — sulje peli ja paina uudelleen. Steam ei sulkeudu — sulje se itse tai käytä **Käsin**.
+se4 = **”Tämä ei näytä avaimelta”** — avain on 32 merkkiä (0-9, A-F) tai tiedosto NFSHEAT.key: lataa se uudelleen.
+se5 = **Modin pois päältä** — poista rivi Steamin käynnistysasetuksista. **Poisto kokonaan** — poista myös ohjelman kansio.
+dlSteamos = zip SteamOSille
+
+# 02.12: раздел «Как пользоваться» (кадры с метками) — polzovanie/use-gen.py (Claude)
+iwc1 = Frosty Mod Manager: uusin julkaisu → **Assets** → **Frosty.Mod.Manager…zip** (ei Editor). Pura tavalliseen kansioon.
+iwc2 = Salausavain: paina Nexus Modsissa **Manual**.
+iwc3 = Files-välilehti → **Manual download** ja laita **NFSHEAT.key** Frosty Mod Managerin kansioon.
+iwc4 = Käynnistä **FrostyModManager.exe**: **Scan** löytää pelin (tai **Add** → pelin exe) → **Select**. Odota latausta ja sulje.
+iwc4b = Frosty kysyy avainta: avaa Nexuksen avaintiedosto, kopioi rivi, liitä → **Done**. Odota latausta ja sulje Frosty.
+iwc5 = Täällä sivulla: **Lataa**.
+iwc6 = **GitHub** — zip suoraan, tai **Google Drive**.
+iwc7 = Pura **koko** zip tavalliseen kansioon (ei Program Files) ja käynnistä **Heat Soundtrack.exe**. Sininen ikkuna — ”Lisätietoja (More info)” → ”Suorita silti (Run anyway)”.
+iwc8 = Valitse kieli.
+iwc9 = Hyväksy ehdot.
+iwc10 = Ohjelma löysi pelin ja Frostyn itse — tarkista ja paina **Oikein**.
+iwc11 = Lisää biisit ja paina **Rakenna modi**.
+iwc12 = Ikkuna ”Modi valmis”: paina **Avaa Mod Manager**.
+iwc13 = Frostyssa: ruksaa **Heat Soundtrack** → **Launch**. UNITEn kanssa: pidä se päällä ja laita **Heat Soundtrack** sen alle.
+ioc1 = Työpöytätila: **Steam**-painike → **Power** → **Switch to Desktop**. Tältä se näyttää.
+ioc2 = Tarvitaan selain: **Discover** → Firefox → Install. Firefox on jo — avaa se.
+ioc3 = Tällä sivulla: **Lataa** → **Steam Deck**.
+ioc4 = Salausavain Nexus Modsista: **Manual** → Files → **Manual download**.
+ioc5 = **Dolphin** → Downloads → oikea klikkaus zipiin → **Extract** → **Extract archive here**.
+ioc6 = Avaa kansio **Heat Soundtrack**, kaksoisklikkaa **First Launch** ja valitse kieli.
+ioc7 = Paina ”Käynnistä”: enintään minuutti — sitten ohjelman ikkuna aukeaa.
+ioc8 = Hyväksy ehdot ja liitä avain (tai valitse tiedosto **NFSHEAT.key**).
+ioc9 = Lisää biisit ja paina **Rakenna modi**.
+ioc10 = Kerran: **Lisää Steamiin** — ohjelma lisää käynnistysasetuksen Steamiin itse.
+ioc11 = **Return to Gaming Mode** → käynnistä peli tavalliseen tapaan.
+hUse = Näin käytät Heat Soundtrackia
+uMainH = Pääikkuna: lisää biisit ja rakenna modi
+uPanelH = Biisin paneeli: missä soi ja mistä alkaa
+uBuiltH = Modi valmis — käynnistä peli
+uM1 = **+ Lisää biisi** — biisi tiedostosta (mp3, flac, wav, ogg, m4a). Sen paneeli aukeaa.
+uM2 = **▶ YT Musicista** — linkki biisiin, albumiin tai soittolistaan. Ohjelma lataa ja lisää itse.
+uM3 = **♫ Spotifysta** — Spotify-linkki: lista tulee sieltä, biisit YT Musicista.
+uM4 = Klikkaa ruutua tai **✎** — biisin paneeli (kuva alla).
+uM5 = Biisit on jaettu paikkoihin: talli, kaupunki päivällä ja yöllä, kisat päivällä ja yöllä.
+uM6 = **+** — lisää biisi suoraan tähän paikkaan.
+uM7 = **Aseta lähtö** / kisan lähtö — mistä kohtaa biisi soi, kun ajat tallista tai lähdet kisaan.
+uM8 = **Ei kertojaa** — Ana, ajonaikaiset puheet ja valikon kertoja hiljenevät; välianimaatiot jäävät.
+uM9 = **UNITE-yhteensopiva** — viralliselle Frostylle 1.0.6.x ja UNITElle; ohjelma kytkee sen itse, kun tarvitaan.
+uM10 = **Rakenna modi** — rakenna modi. Jokaisen muutoksen jälkeen — rakenna uudelleen.
+uP1 = **Missä soi** — ruksaa paikat: talli, kaupunki päivä / yö, kisat päivä / yö.
+uP2 = **GO!**-merkki — drop: kisan lähdössä se iskee heti GO!:n jälkeen.
+uP3 = Ulosajon lippu — mistä kohtaa biisi soi, kun ajat ulos tallista.
+uP4 = **Äänenvoimakkuus** — biisin äänenvoimakkuus, **Auto** säätää itse.
+uP5 = **Kisan lähtö** — 4 introkuvaa ja lähtölaskenta biisisi päällä. **▶** — kuuntele.
+uP6 = **Tallista lähtö** — pala tallista ulosajoon: häivytys sisään ja ulos.
+uP7 = **Tallenna** — tallenna muutokset.
+uB1 = Ikkuna ”Modi valmis”: modi on jo Frosty Mod Managerin listassa.
+uB2 = **Avaa Mod Manager** — avaa Frostyn: ruksaa **Heat Soundtrack** → **Launch**.
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Koodi
+ghCodeT = Projektin koodi GitHubissa
+ghMeT = Tekijä GitHubissa — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Kysymyksiä ja vastauksia
+q1 = Mistä saan NFS Heatin salausavaimen Frosty Mod Manageriin?
+a1 = [Nexus Modsista](key): **NFS Heat Frosty Key** (ilmainen tili riittää) → **Manual download** → laita **NFSHEAT.key** Frosty Mod Managerin kansioon. Frosty pyytää sitä ensimmäisellä käynnistyksellä: ilman avainta se ei pysty lukemaan peliä. Steam Deckillä Frostya ei tarvita — ohjelma käyttää samaa avainta. Emme itse jaa avainta.
+q2 = Miten vaihdan NFS Heatin musiikin?
+a2 = Heat Soundtrackilla: pura zip, lisää biisit painikkeella **+ LISÄÄ BIISI** tai liitä linkki kohdassa **▶ YT MUSICISTA**, paina **RAKENNA MODI**, rastita sitten **Heat Soundtrack** Frosty Mod Managerissa ja paina **Launch**.
+q3 = Voiko NFS Heatin soundtrackin korvata omilla biiseillä?
+a3 = Kyllä. Omat biisisi lisätään uusina kappaleina, ja pelin kappaleet voi sammuttaa erikseen tallissa, kaupungissa ja kisoissa, päivällä ja yöllä — silloin siellä soi vain oma musiikkisi. Pelin tiedostoja ei muuteta: modi pois, ja peli on kuten ennen.
+q4 = Toimiiko Spotify NFS Heatin kanssa?
+a4 = Liitä Spotify-linkki biisiin, albumiin tai soittolistaan: lista tulee Spotifysta, biisit ladataan YouTube Musicista ja menevät peliin modin mukana. Spotifyn ei tarvitse olla päällä pelatessa.

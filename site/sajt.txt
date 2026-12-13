@@ -4,18 +4,22 @@
 # --- выпуск. released = no -> на первом экране «Скоро» вместо «Скачать», раздела «Что нового» нет.
 #     Выпускаем: released = yes, дата в versions, проверить version / size. ---
 released = yes
-version = 1.0.1
+version = 1.0.2
 size = 39.0
 
 # --- «Что нового»: версии сверху вниз, через ; (версия дата). Текст каждой — в teksty\*.txt, ключ «log 1.0» ---
-versions = 1.0.1 2026-11-27; 1.0 2026-11-21
+versions = 1.0.2 2026-12-13; 1.0.1 2026-12-02; 1.0 2026-11-21
 
 # --- ссылки ---
 download = https://github.com/leonredfish/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip
+# 02.12 (1.0.1): SteamOS / Steam Deck — второй zip релиза; ссылка в окне «Скачать» (dlInfo) и в «Что нового» 1.0.1. Новая версия — поменять v1.0.1 в адресе дважды
+download_steamos = https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip
 download_drive = https://drive.google.com/drive/folders/1sasgAa-bdl1MwqELdWtK0XwmWAlZoQRO?usp=sharing
 github = https://github.com/leonredfish/HeatSoundtrack
 fmm = https://github.com/HarGabt/FrostyToolsuite/releases
 key = https://www.nexusmods.com/needforspeedheat/mods/74
+# 02.12: ссылка для раздела «Как установить»
+vcredist = https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
 hub = https://kotovskivan.github.io/NFSOwnMusic/
 kitivski = https://steamcommunity.com/id/kitivski/
 # 18.11: форма «Повідомити про баг» — общая с Unbound; «Вчилися на» — ссылки
@@ -26,9 +30,16 @@ vgm = https://github.com/vgmstream/vgmstream
 unbound = https://kotovskivan.github.io/UnboundSoundtrack/
 hp = https://kotovskivan.github.io/HotPursuitSoundtrack/
 # 18.11 (Ваня): плитки под кнопками, как у Unbound — пусто = плитки нет; вставил ссылку -> opublikovat.cmd, плитка появится
-guide =
-nfsmods =
-nfsaddons =
+# 02.12: Steam-гайд на языке страницы (guide_<яз>), нет своего — EN (как у Unbound); ID сверены по заголовкам в Steam
+guide = https://steamcommunity.com/sharedfiles/filedetails/?id=3843273992
+guide_uk = https://steamcommunity.com/sharedfiles/filedetails/?id=3843287093
+guide_ru = https://steamcommunity.com/sharedfiles/filedetails/?id=3843289747
+guide_es = https://steamcommunity.com/sharedfiles/filedetails/?id=3843292566
+guide_pt = https://steamcommunity.com/sharedfiles/filedetails/?id=3843295344
+guide_pl = https://steamcommunity.com/sharedfiles/filedetails/?id=3843298887
+guide_zh = https://steamcommunity.com/sharedfiles/filedetails/?id=3843303006
+nfsmods = https://nfsmods.xyz/mod/8202
+nfsaddons = https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html
 nexus = https://www.nexusmods.com/needforspeedheat/mods/821
 # ролик YouTube на первом экране вместо скрина окна: ID ролика (после watch?v=) + обложка static\img\video.jpg (1280) и video-s.jpg (720)
 #   (i.ytimg.com/vi/<ID>/maxresdefault.jpg -> ffmpeg -q:v 4; пусто — справа скрин окна okno.jpg)

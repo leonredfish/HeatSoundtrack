@@ -2,8 +2,8 @@
 # Button names in the program (+ AJOUTER UNE CHANSON, CRÉER LE MOD…) — as in the program window / README-FR.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — musique personnalisée dans NFS Heat (mod PC)
-seo_desc = Ajoute ta propre musique à Need for Speed Heat : tes chansons en nouveaux titres, au garage, en ville et en course, jour et nuit. Depuis YouTube aussi. Gratuit.
+seo_title = Mod musique NFS Heat — ajoute ta propre bande-son (PC)
+seo_desc = Ta musique dans Need for Speed Heat : de nouveaux titres au garage, en ville et en course. Garde ou coupe ceux du jeu. YouTube et Spotify. Gratuit, libre.
 og_locale = fr_FR
 lang_name = Français
 suggest = Cette page existe aussi en français
@@ -14,6 +14,7 @@ lang_nav = Langue
 lead = Personnalise entièrement la musique de **Need for Speed Heat** à ton goût : ajoute tes chansons, garde ou désactive les titres du jeu — à toi de choisir.
 soon = Bientôt
 download = Télécharger
+dlInfo = v{version} · zip {size_c} Mo
 dlGh = zip direct
 dlDrive = Google Drive
 dlDriveSub = dossier avec le zip
@@ -27,20 +28,20 @@ f1t = Tes chansons
 f1 = mp3, flac, wav, ogg, m4a — comme **nouveaux** titres avec ton nom, sans remplacer les titres du jeu. Volume de chaque chanson de 0 à 300 %, avec Auto et protection contre la saturation.
 f2t = Drop sur le GO
 f2 = Départ avec ta chanson : les quatre plans de la cinématique et le compte à rebours 3-2-1 passent dessus, et le drop tombe juste après le GO!. Le programme trouve le drop tout seul — tu peux le déplacer sur l'onde.
-f3t = Garage · Ville · Courses
+f3t = Lieux du jeu
 f3 = Coche où passe chaque chanson : garage, ville de jour, ville de nuit, courses de jour, courses de nuit. Les titres du jeu aussi, séparément pour chaque endroit. **Sortie du garage** — ton passage de la chanson quand tu sors. Des profils pour différentes playlists.
 f4t = Un seul mod
 f4 = Crée un seul mod pour Frosty Mod Manager. Les fichiers du jeu ne changent pas — désactive le mod et le jeu redevient comme avant. **Sans narrateur** — Ana et les bavardages en route se taisent.
 f5t = Zip propre
 f5 = Ni musique ni fichiers du jeu dans le zip : les chansons sont à toi, les titres et les fonds sont lus depuis ton propre jeu.
-f6t = YouTube · YT Music · Spotify
+f6t = Services musicaux
 f6 = Colle le lien d'une chanson, d'une playlist ou d'un album — ou plusieurs liens, ou une liste .txt. Le programme télécharge tout seul ; un lien de clip prend la même chanson sur YT Music, sans intro ni saynètes. Un lien Spotify marche aussi : la liste vient de Spotify, les chansons de YT Music.
 
 # --- what you need ---
 need_h = Ce qu'il te faut
-n1 = **Windows 10 ou 11** — Microsoft Edge est intégré, la fenêtre l'utilise.
+n1 = **Windows 10 ou 11** — Microsoft Edge est intégré, la fenêtre l'utilise. Pour Steam Deck, un zip SteamOS distinct est fourni.
 n2 = **Need for Speed Heat** — Steam ou EA app.
-n3 = **Frosty Mod Manager**, la version de HarGabt — [versions](fmm). Lance-le une fois et choisis le jeu.
+n3 = **Frosty Mod Manager**, la version de HarGabt — [versions](fmm). Lance-le une fois et choisis le jeu. Tu joues avec UNITE ? Le **1.0.6.3** officiel marche aussi : le programme active son mode UNITE tout seul. Sous SteamOS, Frosty n'est pas nécessaire : le programme installe le mod lui-même.
 n4 = La clé de chiffrement du jeu — **NFS Heat Frosty Key** sur [Nexus Mods](key) : mets **NFSHEAT.key** dans le dossier de Frosty Mod Manager.
 
 # --- how to use ---
@@ -48,18 +49,19 @@ how_h = Comment l'utiliser
 s1 = Décompresse le zip **entier** dans un dossier normal — Bureau, Documents, D:\Mods… Pas dans Program Files.
 s2 = Lance **Heat Soundtrack.exe**, choisis la langue et accepte les conditions. Le premier lancement lit le jeu — quelques minutes, une seule fois.
 s3 = **+ AJOUTER UNE CHANSON** → choisis un fichier → coche où elle passe ; pour les courses vérifie le drop, pour le garage la sortie → **Enregistrer**.
-s3yt = Ou **▶ DEPUIS YT MUSIC** → colle un lien (chanson, playlist, album), plusieurs liens ou une liste .txt → **Télécharger**.
-s3ytsub = Lien de clip — le programme prend la même chanson sur YT Music, sans intro ni saynètes. Avant une playlist, il montre combien de chansons, combien tu en as déjà, le temps et la place ; celles que tu as déjà sont sautées. Liste .txt : Titre,Artiste,Lien; (lettres latines) — le programme montre un fichier d'exemple.
+s3yt = Ou **▶ DEPUIS YT MUSIC** → colle un lien (chanson, playlist, album), plusieurs liens ou une liste .txt → **Télécharger**. Spotify a son propre bouton : colle le lien vers un morceau, un album ou une playlist.
+s3ytsub = Lien de clip — le programme prend la même chanson sur YT Music, sans intro ni saynètes. Avant une playlist, il montre combien de chansons, combien tu en as déjà, le temps et la place ; celles que tu as déjà sont sautées. Liste .txt : Titre,Artiste,Lien; (lettres latines) — le programme montre un fichier d'exemple. Seule la liste vient de Spotify ; le programme télécharge les morceaux depuis YT Music.
 s3sub = Les chansons sont dans le dossier **Music** à côté du programme, chacune dans un dossier numéroté : Music\1\, Music\2\… À la main aussi : un nouveau dossier numéroté avec le fichier de la chanson et une image. La pochette sert seulement au programme : elle ne va pas dans le jeu.
 s4 = **CRÉER LE MOD**. Le mod apparaît dans la liste de Frosty Mod Manager.
-s5 = Dans Frosty Mod Manager : coche **Heat Soundtrack**, désactive les autres mods de musique, **Launch**.
+s5 = Dans Frosty Mod Manager : coche **Heat Soundtrack**, désactive les autres mods de musique, **Launch**. Avec UNITE : laisse-le activé et mets **Heat Soundtrack** en dessous. Sur Steam Deck, le programme installe le mod lui-même ; ajoute une seule fois l'option de lancement Steam depuis la fenêtre.
 off_h = Hors ligne uniquement.
 off = Les mods sont pour le jeu en solo. Avant de jouer en ligne, lance le jeu **sans mods**. Jouer en ligne avec des mods peut faire bannir ton compte EA.
-ss = Le programme n'est pas signé avec un certificat payant, donc SmartScreen affiche un avertissement. Clique sur **Informations complémentaires** → **Exécuter quand même**. Le code est ouvert — sur [GitHub](github) et dans le dossier « source » du zip.
+ss = Le programme n'est pas signé avec un certificat payant, donc SmartScreen affiche un avertissement. Clique sur **Informations complémentaires (More info)** → **Exécuter quand même (Run anyway)**. Le code est ouvert — sur [GitHub](github) et dans le dossier « source » du zip.
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Nouveautés
-log 1.0.1 = NetEase Cloud Music : ton propre compte par QR code ou cookie, qualité jusqu’à sans perte, Hi-Res ou master. Bouton **Libérer de l’espace** pour les fichiers que garde la compilation. La fenêtre ne charge plus les extensions de ton compte Edge.
+log 1.0.2 = La 1.0.1 de l’auteur est intégrée (version Steam Deck, supprimer un titre avec son fichier, mode UNITE, notre propre stub libatrac9). Nouveau : les titres sont lus, édités et affichés avec leur pochette directement depuis le dossier **Music** — la copie de travail de la compilation peut donc être libérée.
+log 1.0.1 = Marche avec le Frosty 1.0.6.x officiel et UNITE (mode Compatible UNITE), intro au démarrage, ⚙ Réglages, filtre, Sélectionner + Actions sur la sélection, Animations oui / non, Supprimer tout, erreurs plus claires, yt-dlp 2026.11.23. Testé en jeu : Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck (SteamOS) :** un zip à part — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). Double-clic sur « First Launch » en mode Bureau ; pas besoin de Frosty Mod Manager.\nSteamOS : correction de l’erreur d’installation du mod « no mods.json ».
 log 1.0 = Première version : tes chansons comme nouveaux titres à cinq endroits, départ avec le drop sur le GO, sortie du garage, volume de chaque chanson, Sans narrateur, YouTube / YT Music et Spotify, profils, 14 langues.
 
 # --- bottom ---
@@ -109,3 +111,119 @@ hLog = Nouveautés
 hLearned = On a appris grâce à
 learned1 = [Frosty Toolsuite](frosty) (CadeEvs) et le [fork de HarGabt pour NFS Unbound](hargabt) — bibliothèques et encodeur audio EA.
 learned2 = [vgmstream](vgm) — comment fonctionne la musique du jeu ; [Unbound Soundtrack](unbound) — notre programme pour NFS Unbound, d'où est né Heat Soundtrack.
+
+# 02.12: раздел «Как установить» (Windows + Steam Deck) и плитка SteamOS в окне «Скачать» — gen.py (Claude)
+hInst = Installer Heat Soundtrack — Windows et Steam Deck
+iErr = Si quelque chose ne va pas
+dlHowWin = Comment installer sous Windows →
+dlHowOs = Comment installer sur Steam Deck →
+wDl = **Télécharge Heat Soundtrack** : le bouton **Télécharger** en haut de cette page → **GitHub** (le zip direct) ou **Google Drive** (dossier avec le zip).
+wUnzip = **Décompresse tout le zip** : clic droit sur le fichier → **Extraire tout…** → choisis un dossier normal (Bureau, Documents, D:\Mods…) → **Extraire**. Pas dans Program Files.
+wUnzipS = Ne lance pas le programme directement depuis le zip — il a besoin de ses fichiers à côté.
+wRun = Ouvre le dossier décompressé et double-clique sur **Heat Soundtrack.exe**.
+wRunS = Fenêtre bleue « Windows a protégé votre ordinateur » ? Clique sur **Informations complémentaires (More info)** → **Exécuter quand même (Run anyway)**. Le programme n'est pas signé avec un certificat payant — c'est la seule raison.
+oDesk = Passe le Deck en **mode Bureau** : bouton **Steam** → **Power** → **Switch to Desktop** (avec Steam en français, les mêmes entrées en français).
+oBrowser = Ouvre un navigateur — **Firefox** ou **Chrome**. Pas encore de navigateur ? **Discover** (le sac de courses dans la barre du bas) → cherche Firefox → **Install**.
+oBrowserS = La fenêtre du programme s'ouvre dans ce navigateur — c'est comme ça qu'il marche sous SteamOS, garde donc le navigateur.
+oDl = Télécharge le **zip pour SteamOS** : sur cette page **Télécharger** → **Steam Deck**. Le fichier arrive dans **Downloads**.
+oUnzip = Ouvre **Dolphin** (l'icône dossier dans la barre) → **Downloads** → clic droit sur le zip → **Extract** → **Extract archive here**. Le dossier **Heat Soundtrack** apparaît.
+oFirst = Ouvre le dossier **Heat Soundtrack** et double-clique sur **First Launch**. Si le système demande s'il faut l'exécuter — oui.
+oFirstS = **Heat Soundtrack.exe** ne s'ouvre pas par double-clic sous SteamOS — c'est normal, utilise First Launch.
+oStart = Choisis la langue → **Démarrer**. Le premier démarrage prend jusqu'à une minute : le programme utilise le Proton de ton Steam (rien n'est téléchargé) et s'ajoute au menu des applications. Puis sa fenêtre s'ouvre.
+oGaming = Reviens en **mode Jeu** (l'icône **Return to Gaming Mode** sur le bureau) et lance le jeu depuis ta bibliothèque comme d'habitude.
+eExeOs = **Le double-clic sur Heat Soundtrack.exe ne fait rien** — normal sous SteamOS : utilise **First Launch**, ensuite le menu des applications (**Jeux** → **Heat Soundtrack**) ou **Launch** dans le dossier du programme.
+eLogW = **Autre chose** : le log est **data\log.txt** (bouton **Log** dans la fenêtre). Raconte ce que tu as fait et colle la fin du log dans le [rapport de bug](bug).
+eLogO = **Autre chose** : les logs sont **data/log.txt** et **data/steamos-start.log**. Raconte ce que tu as fait et colle la fin des logs dans le [rapport de bug](bug).
+fFmm = **Frosty Mod Manager** (une fois) : ouvre [les versions de HarGabt](fmm) → celle du haut (**Latest**) → **Assets** → **Frosty.Mod.Manager…zip** (pas Editor). Décompresse-le dans un dossier normal, par exemple D:\Mods\Frosty.
+fFmmS = Frosty est le chargeur de mods : notre programme crée le mod, Frosty l'active dans le jeu. Tu joues avec UNITE ? Le Frosty officiel **1.0.6.3** marche aussi — le programme active tout seul son mode UNITE.
+fKey = **Clé de chiffrement** (une fois) : télécharge **NFS Heat Frosty Key** sur [Nexus Mods](key) (un compte gratuit suffit) et mets **NFSHEAT.key** dans le dossier de Frosty Mod Manager.
+fSetup = Lance **FrostyModManager.exe**, choisis **Need for Speed Heat** et attends la fin du chargement — la première fois, quelques minutes. S'il demande la clé de chiffrement — donne-lui le fichier de la clé. Puis ferme Frosty.
+fSetupS = Windows dit qu'il manque une DLL (VCRUNTIME, MSVCP) ? Installe [Microsoft Visual C++ Redistributable x64](vcredist) — le programme le propose aussi.
+fFirst = Choisis la langue et accepte les conditions. Le programme trouve tout seul le jeu et Frosty Mod Manager et demande **« C'est bien ça ? »** — vérifie les chemins et confirme. Le premier démarrage lit le jeu — quelques minutes, une seule fois.
+fFirstS = Frosty pas trouvé ? Dans cette fenêtre, ouvre le dossier avec **FrostyModManager.exe** et appuie sur **Choisir ce dossier**.
+fBuild = Appuie sur **CRÉER LE MOD** et attends la fenêtre qui dit que le mod est dans la liste de Frosty Mod Manager.
+fLaunch = Ouvre **Frosty Mod Manager** (déjà ouvert — redémarre-le), coche **Heat Soundtrack**, désactive les autres mods de musique et appuie sur **Launch**. Avec UNITE : laisse-le actif et place **Heat Soundtrack** en dessous. Le premier Launch demande les droits d'administrateur (« New installation detected ») — c'est normal, accepte.
+fPlay = Le jeu démarre avec ta musique. **Lance-le toujours avec Launch dans Frosty** — lancé directement depuis Steam ou l'EA app, il tourne sans mods. Tu as changé de chansons ? Encore **CRÉER LE MOD**, puis Launch.
+fe1 = **« Frosty Mod Manager n'est pas encore configuré pour NFS Heat »** — lance Frosty une fois, choisis le jeu, attends la fin du chargement, ferme-le et appuie sur **Réessayer**.
+fe2 = **« La clé ne convient pas »** — télécharge à nouveau la clé sur [Nexus Mods](key) et mets-la à la place de l'ancien fichier (même nom).
+fe3 = **« Pas d'accès au dossier de Mod Manager »** — Frosty est dans Program Files : déplace-le dans un dossier normal (Documents, D:\Mods) et choisis-le dans **Dossiers**.
+fe4 = **« Impossible d'écrire le fichier du mod »** — ferme Frosty Mod Manager et appuie encore sur **CRÉER LE MOD**.
+fe5 = **Le jeu joue sa propre musique** — il a été lancé sans Frosty, le mod n'est pas coché ou un autre mod de musique est actif.
+fe6 = **« Le jeu a changé »** après une mise à jour du jeu — prends la nouvelle version du programme sur ce site.
+sKey = Télécharge la **clé de chiffrement** du jeu sur [Nexus Mods](key) (un compte gratuit suffit) — le fichier **NFSHEAT.key**. Frosty Mod Manager n'est **pas** nécessaire sur le Deck : le programme installe le mod lui-même.
+sTerms = Dans la fenêtre du programme, accepte les conditions, puis colle la clé (32 caractères) ou choisis le fichier **NFSHEAT.key**.
+sBuild = Ajoute tes chansons (**+ AJOUTER UNE CHANSON** ou **▶ DEPUIS YT MUSIC**) et appuie sur **CRÉER LE MOD**. Le mod va directement dans le jeu (le dossier ModData à côté), les fichiers du jeu ne changent pas.
+sLaunch = Une fois : la fenêtre demande l'**option de lancement Steam** — la ligne qui active le mod. Appuie sur **Mettre dans Steam** : le programme ferme Steam une minute, ajoute la ligne et rouvre Steam. Ou **À la main** — il montre étape par étape où coller la ligne (Steam → Bibliothèque → Need for Speed Heat → ⚙ → Propriétés → Général → Options de lancement).
+sLaunchS = Ferme le jeu avant. Tu as lancé le programme depuis Steam lui-même ? Alors seul « À la main » marche.
+sNext = La prochaine fois : menu des applications → **Jeux** → **Heat Soundtrack** (ou **Launch** dans son dossier). Chansons changées — encore **CRÉER LE MOD**, l'option de lancement reste.
+se2 = **Le jeu joue sa propre musique** — l'option de lancement n'est pas dans Steam : appuie sur **Option de lancement** dans le programme ou vérifie Propriétés → Général → Options de lancement.
+se3 = **« Mettre dans Steam » n'a pas marché** — ferme le jeu et réessaie. Steam ne se ferme pas — ferme-le toi-même ou utilise **À la main**.
+se4 = **« Ça ne ressemble pas à la clé »** — la clé fait 32 caractères (0-9, A-F) ou c'est le fichier NFSHEAT.key : télécharge-la à nouveau.
+se5 = **Désactiver le mod** — supprime la ligne des options de lancement dans Steam. **Le retirer** — supprime aussi le dossier du programme.
+dlSteamos = zip pour SteamOS
+
+# 02.12: раздел «Как пользоваться» (кадры с метками) — polzovanie/use-gen.py (Claude)
+iwc1 = Frosty Mod Manager : la version la plus récente → **Assets** → **Frosty.Mod.Manager…zip** (pas Editor). Décompresse-le dans un dossier normal.
+iwc2 = Clé de chiffrement : sur Nexus Mods, appuie sur **Manual**.
+iwc3 = Onglet Files → **Manual download**, puis mets **NFSHEAT.key** dans le dossier de Frosty Mod Manager.
+iwc4 = Lance **FrostyModManager.exe** : **Scan** trouve le jeu (ou **Add** → exe du jeu) → **Select**. Attends le chargement et ferme-le.
+iwc4b = Frosty demande la clé : ouvre le fichier de clé de Nexus, copie la ligne, colle-la → **Done**. Attends le chargement et ferme Frosty.
+iwc5 = Ici, sur le site : **Télécharger**.
+iwc6 = **GitHub** — le zip direct, ou **Google Drive**.
+iwc7 = Décompresse **tout** le zip dans un dossier normal (pas Program Files) et lance **Heat Soundtrack.exe**. Fenêtre bleue — « Informations complémentaires (More info) » → « Exécuter quand même (Run anyway) ».
+iwc8 = Choisis la langue.
+iwc9 = Accepte les conditions.
+iwc10 = Le programme a trouvé le jeu et Frosty tout seul — vérifie et appuie sur **C'est bon**.
+iwc11 = Ajoute des chansons et appuie sur **Créer le mod**.
+iwc12 = Fenêtre « Mod prêt » : appuie sur **Ouvrir Mod Manager**.
+iwc13 = Dans Frosty : coche **Heat Soundtrack** → **Launch**. Avec UNITE : laisse-le actif et place **Heat Soundtrack** en dessous.
+ioc1 = Mode Bureau : bouton **Steam** → **Power** → **Switch to Desktop**. Voilà à quoi il ressemble.
+ioc2 = Il faut un navigateur : **Discover** → Firefox → Install. Firefox est déjà là — ouvre-le.
+ioc3 = Sur ce site : **Télécharger** → **Steam Deck**.
+ioc4 = Clé de chiffrement sur Nexus Mods : **Manual** → Files → **Manual download**.
+ioc5 = **Dolphin** → Downloads → clic droit sur le zip → **Extract** → **Extract archive here**.
+ioc6 = Ouvre le dossier **Heat Soundtrack**, double-clique sur **First Launch** et choisis la langue.
+ioc7 = Appuie sur « Démarrer » : jusqu'à une minute — puis la fenêtre du programme s'ouvre.
+ioc8 = Accepte les conditions et colle la clé (ou choisis le fichier **NFSHEAT.key**).
+ioc9 = Ajoute des chansons et appuie sur **Créer le mod**.
+ioc10 = Une fois : **Mettre dans Steam** — le programme ajoute tout seul l'option de lancement dans Steam.
+ioc11 = **Return to Gaming Mode** → lance le jeu comme d'habitude.
+hUse = Comment utiliser Heat Soundtrack
+uMainH = Fenêtre principale : ajoute des chansons et crée le mod
+uPanelH = Panneau de la chanson : où elle passe et d'où elle démarre
+uBuiltH = Mod créé — lance le jeu
+uM1 = **+ Ajouter une chanson** — une chanson depuis un fichier (mp3, flac, wav, ogg, m4a). Son panneau s'ouvre.
+uM2 = **▶ Depuis YT Music** — un lien vers une chanson, un album ou une playlist. Le programme télécharge et ajoute tout seul.
+uM3 = **♫ Depuis Spotify** — un lien Spotify : la liste vient de là, les chansons de YT Music.
+uM4 = Clic sur une tuile ou sur **✎** — le panneau de la chanson (image ci-dessous).
+uM5 = Les chansons sont rangées par lieu : garage, ville de jour et de nuit, courses de jour et de nuit.
+uM6 = **+** — ajouter une chanson directement à ce lieu.
+uM7 = **Régler la sortie** / départ de course — d'où la chanson démarre en sortant du garage ou au départ.
+uM8 = **Sans narrateur** — Ana, les discussions en conduite et le narrateur du menu se taisent ; les cinématiques restent.
+uM9 = **Compatible UNITE** — pour le Frosty officiel 1.0.6.x et UNITE ; le programme l'active tout seul si besoin.
+uM10 = **Créer le mod** — créer le mod. Après chaque changement — recréer.
+uP1 = **Où ça passe** — coche les lieux : garage, ville jour / nuit, courses jour / nuit.
+uP2 = Le repère **GO!** — le drop : au départ de la course, il tombe juste après GO!.
+uP3 = Le drapeau de sortie — d'où la chanson démarre en sortant du garage.
+uP4 = **Volume** — volume de la chanson, **Auto** l'ajuste tout seul.
+uP5 = **Départ** — 4 plans d'intro et le compte à rebours sur ta chanson. **▶** — écouter.
+uP6 = **Sortie du garage** — le morceau pour la sortie du garage : fondu d'entrée et de sortie.
+uP7 = **Enregistrer** — enregistrer les changements.
+uB1 = Fenêtre « Mod prêt » : le mod est déjà dans la liste de Frosty Mod Manager.
+uB2 = **Ouvrir Mod Manager** — ouvre Frosty : coche **Heat Soundtrack** → **Launch**.
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Code
+ghCodeT = Code du projet sur GitHub
+ghMeT = Auteur sur GitHub — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Questions et réponses
+q1 = Où trouver la clé de chiffrement de NFS Heat pour Frosty ?
+a1 = Sur [Nexus Mods](key) : **NFS Heat Frosty Key** (un compte gratuit suffit) → **Manual download** → mets **NFSHEAT.key** dans le dossier de Frosty Mod Manager. Frosty la demande au premier démarrage : sans la clé, il ne peut pas lire le jeu. Sur Steam Deck, pas besoin de Frosty — le programme prend la même clé. Nous ne distribuons pas la clé.
+q2 = Comment changer la musique dans NFS Heat ?
+a2 = Avec Heat Soundtrack : décompresse le zip, ajoute des chansons avec **+ AJOUTER UNE CHANSON** ou colle un lien avec **▶ DEPUIS YT MUSIC**, clique sur **CRÉER LE MOD**, coche **Heat Soundtrack** dans Frosty Mod Manager et clique sur **Launch**.
+q3 = Peut-on remplacer la bande-son de NFS Heat par ses propres chansons ?
+a3 = Oui. Tes chansons s'ajoutent comme nouveaux titres, et ceux du jeu se coupent séparément au garage, en ville et en course, de jour comme de nuit : là, seule ta musique passe. Les fichiers du jeu ne changent pas : désactive le mod et le jeu est comme avant.
+q4 = Spotify marche-t-il avec NFS Heat ?
+a4 = Colle un lien Spotify vers un morceau, un album ou une playlist : la liste vient de Spotify, les chansons sont téléchargées depuis YouTube Music et entrent dans le jeu avec le mod. Pas besoin de lancer Spotify en jouant.

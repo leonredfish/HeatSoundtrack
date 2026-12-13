@@ -61,6 +61,14 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+# 02.12: общий подвал NFS Own Music (как у хаба) — redizajn/zhivoj/podval, адреса — sajt.txt хаба
+sys.path.insert(0, r"E:/mod-stanciya/outputs/nfs-own-music/redizajn/zhivoj/podval")
+from podval import podval as _podval
+_HUB = Path(r"E:/mod-stanciya/outputs/nfs-own-music/redizajn/zhivoj")
+# 02.12 (Ваня): только страницы, открытые гостем — эти адреса в подвал не ставим, пока не откроются
+_DEAD = set()
+_PODVAL_NOTE = '{{foot}}'
+
 def main():
     if not (ROOT / "sajt.txt").exists():
         fail("нет sajt.txt рядом со скриптом")
@@ -89,7 +97,7 @@ def main():
     need = sorted(set(re.findall(r"\{\{([\w .-]+?)(?:\|attr)?\}\}", template)) |
                   {f"log {v}" for v, _ in versions} |
                   {"seo_title", "seo_desc", "og_locale", "lang_name", "suggest",
-                   "soon", "download", "log_h", "hub", "hLog", "guide", "video", "shot_alt", "f3",
+                   "soon", "download", "source", "log_h", "hub", "hLog", "guide", "video", "shot_alt", "f3",
                    "cLang", "c1", "c2", "cYt", "cSp", "cHelp", "c4"})
 
     def path_of(L):
@@ -205,6 +213,12 @@ def main():
                        "datePublished": min(d for _, d in versions), "dateModified": newest_date})
         ld_txt = json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")
         head.append(f'<script type="application/ld+json">\n{ld_txt}\n</script>')
+        # 11.12 SEO: те же вопросы и ответы, что в разделе на странице
+        faq = {"@context": "https://schema.org", "@type": "FAQPage", "url": me, "inLanguage": HTML_LANG.get(L, L),
+               "mainEntity": [{"@type": "Question", "name": plain(T[f"q{i}"]),
+                               "acceptedAnswer": {"@type": "Answer", "text": plain(T[f"a{i}"])}} for i in range(1, 5)]}
+        faq_txt = json.dumps(faq, ensure_ascii=False, indent=1).replace("</", "<\\/")
+        head.append(f'<script type="application/ld+json">\n{faq_txt}\n</script>')
 
         langs_nav = "".join(
             f'<a href="{href_to(X)}" hreflang="{X}" lang="{HTML_LANG.get(X, X)}"'
@@ -217,7 +231,7 @@ def main():
         if released:
             cta = (f'<a class="btn main" href="{esc(cfg["download"])}" target="_blank" rel="noopener" data-dl>{T["download"]}'
                    f'<small>v{esc(cfg["version"])} · {esc(size)} MB</small></a>')
-            changelog = ('<section class="sec" id="log"><div class="wrap"><h2><span class="n">06</span>' + T["hLog"] + '</h2><dl class="log">'
+            changelog = ('<section class="sec" id="log"><div class="wrap"><h2><span class="n">08</span>' + T["hLog"] + '</h2><dl class="log">'
                          + "".join(f'<div><dt>{esc(v)}<small>{esc(d)}</small></dt><dd>{T["log " + v]}</dd></div>'
                                    for v, d in versions)
                          + "</dl></div></section>")
@@ -231,16 +245,30 @@ def main():
         # 18.11: плитки под кнопками (только те, у кого есть ссылка в sajt.txt), ролик или скрин справа, раздел скринов
         tiles = [("guide", T["guide"], "UA · EN"), ("nfsmods", "NFSMods", "nfsmods.xyz"),
                  ("nfsaddons", "NFSAddons", "nfsaddons.com"), ("nexus", "Nexus Mods", "nexusmods.com")]
-        tiles = [f'<a class="btn" href="{esc(cfg[k])}" target="_blank" rel="noopener"><span>{n}</span><small>{s}</small></a>'
+        tiles = [(k, n, (LABEL.get(L, L.upper()) if f"guide_{L}" in cfg else "EN") if k == "guide" else s) for k, n, s in tiles]   # 02.12: гайд на языке страницы, как у Unbound
+        tiles_src = tiles
+        tiles = [f'<a class="btn" href="{esc(cfg.get(f"{k}_{L}", cfg[k]))}" target="_blank" rel="noopener"><span>{n}</span><small>{s}</small></a>'
                  for k, n, s in tiles if cfg.get(k)]
         more = f'<div class="cta-more">{"".join(tiles)}</div>' if tiles else ""
+        # 02.12 (Ваня: «поправить кнопки»): все кнопки шапки — одна сетка 2 колонки, порядок как на хабе:
+        # Скачать (главная), Steam Deck, Код, NFSMods, Nexus Mods, NFSAddons, Steam-гайд(ы); одинокая последняя — на всю ширину
+        if released:
+            grid = [cta.replace('data-dl>' + T["download"], 'data-dl><span>' + T["download"] + '</span>', 1)]
+            if cfg.get("download_steamos"):
+                grid.append(f'<a class="btn" href="{esc(cfg["download_steamos"])}" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>{T["dlSteamos"]}</small></a>')
+            grid.append(f'<a class="btn" href="{esc(cfg["github"])}" target="_blank" rel="noopener"><span>{T["source"]}</span><small>GitHub · GPL v3</small></a>')
+            order = ["nfsmods", "nexus", "nfsaddons", "guide", "guide_2010"]
+            byk = dict(zip([k for k, n, s in tiles_src if cfg.get(k)], tiles))
+            grid += [byk[k] for k in order if k in byk]
+            more = f'<div class="cta-more cta-grid">{"".join(grid)}</div>'
+            cta = ""
         if cfg.get("youtube_video"):
             media = (f'<div class="yt" data-id="{esc(cfg["youtube_video"])}"><button class="yt-btn" type="button" aria-label="{esc(plain(T["video"]))} (YouTube)">'
                      f'<img src="{rel}img/video.jpg" srcset="{rel}img/video-s.jpg 720w, {rel}img/video.jpg 1280w" sizes="(min-width: 901px) 55vw, 100vw"'
                      f' width="1280" height="720" alt="{esc(plain(T["video"]))}" fetchpriority="high"><span class="yt-play"><span>▶</span>{T["video"]}</span></button></div>')
         else:
-            media = (f'<figure class="shot"><img src="{rel}img/main-{L}.jpg" srcset="{rel}img/main-{L}-s.jpg 720w, {rel}img/main-{L}.jpg 1440w"'
-                     f' sizes="(min-width: 901px) 55vw, 100vw" width="1440" height="900" alt="{esc(plain(T["shot_alt"]))}" fetchpriority="high"></figure>')
+            media = (f'<figure class="shot"><img src="{rel}img/main-{L}.webp" srcset="{rel}img/main-{L}-s.webp 720w, {rel}img/main-{L}.webp 1440w"'
+                     f' sizes="(min-width: 901px) 55vw, calc(100vw - 44px)" width="1440" height="900" alt="{esc(plain(T["shot_alt"]))}" fetchpriority="high"></figure>')
         il = L   # скрины окна — на каждом языке свои
         shots = "".join(
             f'<figure><button class="shot-btn" type="button" data-full="{rel}img/{k}-{il}.jpg"><img src="{rel}img/{k}-{il}-s.jpg"'
@@ -252,7 +280,7 @@ def main():
         special = {
             "more": more, "media": media, "shots": shots, "cta_mini": cta_mini,
             "ticker": esc(TICKER * 12), "hubTicker": esc(f"NFS OWN MUSIC → {plain(T['hubStrip'])} / " * 12),
-            "lang": HTML_LANG.get(L, L), "code": L, "cls": "cjk" if L in CJK else "", "rel": rel, "home": href_to(L),
+            "lang": HTML_LANG.get(L, L), "code": L, "cls": "cjk" if L in CJK else "", "podval": _podval(L, {k: v for k, v in read_kv(_HUB / "sajt.txt").items() if v not in _DEAD}, series_href=read_kv(_HUB / "sajt.txt")["base_url"] + ("" if L == "uk" else L + "/") + "#games", series_label=re.sub(r"\*\*|\[|\]\([^)]*\)", "", read_kv(_HUB / "teksty" / f"{L}.txt").get("series_h", "")), note=html.escape(re.sub(r"\*\*", "", read_kv(Path(__file__).resolve().parent / "teksty" / f"{L}.txt").get("foot", _PODVAL_NOTE))), ai_note=re.sub(r"\*\*|\[|\]\([^)]*\)", "", read_kv(_HUB / "teksty" / f"{L}.txt").get("ai_note", ""))), "rel": rel, "home": href_to(L),
             "head": "\n".join(head), "langs": langs_nav, "cur_label": cur_label, "cta": cta, "changelog": changelog,
             "hub_href": esc(cfg["hub"].rstrip("/") + "/" + path_of(L)),
             "unbound_href": esc(cfg["unbound"].rstrip("/") + "/" + path_of(L)),
@@ -274,9 +302,14 @@ def main():
             return esc(plain(v)) if attr else v
         page = re.sub(r"\{\{([!@]?)([\w .-]+?)(\|attr)?\}\}", fill, template)
         if "{{" in page:
-            fail(f"{L}: в странице остались {{{{...}}}} — проверь shablon.html")
+            i = page.find("{{"); fail(f"{L}: в странице остались {{{{...}}}} — проверь shablon.html: " + page[max(0,i-80):i+60])
         dest = OUT / path_of(L) / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
+        # 11.12: кадрам в «Как установить» — alt из подписи шага (у кнопки появляется имя)
+        def step_alt(m):
+            t = esc(plain(re.sub(r"<[^>]+>", "", m.group(2))).strip())
+            return m.group(1) + m.group(2) + m.group(3).replace('alt=""', f'alt="{t}"')
+        page = re.sub(r'(<p class="ic-t">)(.*?)(</p>.*?</li>)', step_alt, page, flags=re.S)
         page = page.replace("▶", "▶︎")   # 18.11: ▶ на iPhone рисовался смайликом — FE0E = «рисуй как текст»
         dest.write_text(page, encoding="utf-8")
         print(f"  {L:3} -> gotovo/{path_of(L)}index.html   «{title}»")
