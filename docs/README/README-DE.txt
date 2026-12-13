@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0.1
+﻿HEAT SOUNDTRACK  v1.0.1.1-redfish
 Deine eigenen Songs in Need for Speed Heat — als neue Tracks neben denen des Spiels.
 Kostenloses Fan-Tool von Kitivski + Claude. NICHT mit Electronic Arts oder Ghost Games verbunden.
 

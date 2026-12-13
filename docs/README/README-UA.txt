@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0.1
+﻿HEAT SOUNDTRACK  v1.0.1.1-redfish
 Свої пісні в Need for Speed Heat — як нові треки поруч із треками гри.
 Безкоштовна фанатська програма від Kitivski + Claude. НЕ пов'язана з Electronic Arts чи Ghost Games.
 

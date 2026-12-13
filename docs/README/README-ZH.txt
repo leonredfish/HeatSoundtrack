@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0.1
+﻿HEAT SOUNDTRACK  v1.0.1.1-redfish
 把你自己的歌曲放进 Need for Speed Heat —— 作为新曲目，和游戏曲目放在一起。
 由 Kitivski + Claude 制作的免费粉丝工具。与 Electronic Arts 或 Ghost Games 没有任何关系。
 
