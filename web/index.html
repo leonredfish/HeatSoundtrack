@@ -1859,6 +1859,7 @@ async function modAsk() {
                            sign: x.sign, icon: x.icon, shots: (x.shots || []).map(u => ({ i: slotOf(u), url: u })) });
   let st = fromView(v), box = null, want = null;   // want: "icon" or "shot" — who the file picker is for
   let readDesc = null;                             // set in onOpen: the description as it stands in the field right now
+  let readFields = null;                           // and the four text fields + the signature box, same reason
 
   const paint = () => {
     if (!box) return;
@@ -1939,6 +1940,9 @@ async function modAsk() {
         if (e.target.closest("[data-slot]")) { want = "shot"; file.click(); }
       });
       readDesc = () => ta.value;   // the save reads the field itself: an event that never fired must not decide
+      // ...and so do these: st is replaced by every picture upload that comes back from the server, which would
+      // throw away what the user typed before picking a cover or a screenshot
+      readFields = () => ({ title: f("title").value, author: f("author").value, link: f("link").value, version: f("version").value, sign: f("sign").checked });
       descSt(); paint();
     }
   });
@@ -1947,9 +1951,10 @@ async function modAsk() {
   // anything else is the user's own — even if no input event ever reached the handler
   const text = readDesc ? readDesc() : (st.customDesc ? (st.desc || "") : d.desc);
   const customDesc = text.trim() !== "" && text.trim() !== d.desc.trim();
+  const cur = readFields ? readFields() : st;
   try {
-    await api("/api/mod/set", { title: st.title || "", author: st.author || "", link: st.link || "", version: st.version || "",
-                                desc: customDesc ? text : "", customDesc, sign: st.sign });
+    await api("/api/mod/set", { title: cur.title || "", author: cur.author || "", link: cur.link || "", version: cur.version || "",
+                                desc: customDesc ? text : "", customDesc, sign: cur.sign });
     note(esc(t("modSaved")));
   } catch (e) { showError(e); }
 }
