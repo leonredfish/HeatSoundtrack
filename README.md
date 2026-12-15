@@ -16,6 +16,8 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
   from NetEase with **your own account** (sign in by scanning a QR code with the phone app, or by pasting a cookie),
   so the quality is whatever the account allows: lossless FLAC, Hi-Res or even the master, picked in the window.
   Without sign-in, VIP tracks come back only as 128k — free tracks still download normally.
+- **Mod presentation:** give the mod its own title, author, description, link, version, cover and up to four
+  screenshots — Mod Manager shows all of it; empty fields keep the automatic ones.
 - Turn any of the game's tracks on or off, separately for every place. Profiles — switch sets of tracks in one click.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
 - **UNITE compatible:** works with the official Frosty Mod Manager 1.0.6.x that UNITE Heat runs on — each of your songs takes the place

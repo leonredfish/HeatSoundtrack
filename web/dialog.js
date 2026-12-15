@@ -470,7 +470,9 @@
         return false;
       };
       const key = e => {
-        if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape") return;   // поле ввода внутри окна — клавиши его
+        // a field inside the window keeps its own keys: INPUT as well as TEXTAREA and SELECT — otherwise a space
+        // (or Enter) in a description ends up pressing the window's own button, i.e. Save or Cancel
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.key !== "Escape") return;
         // переключатель языка поверх первых окон (R1-05): Esc закрывает список языков, Enter открывает его — не «Вийти» / не кнопка окна
         if (document.querySelector(".lsel.open") || (e.target && e.target.closest && e.target.closest(".lang"))) return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Tab") { e.preventDefault(); focus(cur + (e.key === "ArrowLeft" || e.shiftKey ? -1 : 1)); }

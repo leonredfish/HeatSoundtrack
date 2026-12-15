@@ -33,6 +33,8 @@ COSA FA
     (scansiona un codice QR con l’app del telefono o incolla un cookie). La qualità è quella che l’account permette
     (senza perdita, Hi-Res o master). Senza accesso, i brani VIP arrivano solo a 128k. Il cookie resta su questo
     computer (data\ne.json).
+  - Presentazione del mod (menu): titolo, autore, descrizione, link, versione, copertina e fino a quattro schermate —
+    tutto questo si vede nel Mod Manager. I campi vuoti restano come li scrive il programma; la riga «Built with …» si può togliere.
   - Partenza della gara con una tua canzone: segna il drop — le inquadrature della scena e il conto alla rovescia 3-2-1 vanno sulla tua canzone, il drop arriva subito dopo il GO!. Il drop il programma può trovarlo da solo.
   - Uscita dal garage: una bandierina sull'onda — da dove suona la canzone quando esci dal garage. Se non la tocchi, il programma prende il punto più forte.
   - Volume di ogni canzone: 0–300 %, «Auto» e protezione da sovraccarico.

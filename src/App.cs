@@ -156,6 +156,15 @@ class Preset
     public Dictionary<string, bool[]> songs = new Dictionary<string, bool[]>();    // id своей песни -> 5 флагов Song.Ctx; нет в списке = выключена
 }
 
+// the mod's own title / author / description / link / cover and up to four screenshots, as the window sets them.
+// All empty / false = exactly what the program wrote before any of this existed.
+class ModInfo
+{
+    public string title, author, desc, link, version;   // version = what Mod Manager shows; empty = the program's own version
+    public bool customDesc;      // true -> desc is used as is; false -> the automatic description is built at build time
+    public bool sign = true;     // append "Built with Heat Soundtrack …" to whatever description is used
+}
+
 class Settings
 {
     public bool agreed, pathsOk;   // pathsOk — человек подтвердил папки игры и Mod Manager
@@ -173,6 +182,7 @@ class Settings
     public Dictionary<string, string> view;        // вид главного окна: sort / art / where / view (P2-07: localStorage окна каждый запуск новый — порт другой)
     public bool muteVo;                            // пункт меню «Без диктора» (Ваня 15.11): true — сборка глушит Ану и диктора меню (Worker.MuteVo); общий для всех профилей
     public bool unite;                             // пункт меню «Совместимо с UNITE» (02.12): мод под официальный Frosty 1.0.6.x — песни заменяют треки игры (Worker UNITE); при FMM 1.0.6.x включен всегда (Find.FmmOld)
+    public ModInfo mod = new ModInfo();             // что идет в сам .fbmod: название, автор, описание, ссылка, обложка, скриншоты
 
     static readonly object l = new object();
     static Settings cur;
@@ -186,6 +196,7 @@ class Settings
             if (cur.songs == null) cur.songs = new List<Song>();
             if (cur.presets == null) cur.presets = new List<Preset>();
             if (cur.skipped == null) cur.skipped = new List<string>();
+            if (cur.mod == null) cur.mod = new ModInfo();
             if (cur.presets.Count == 0) { var p = new Preset { id = "p1", name = "Main" }; cur.presets.Add(p); cur.activePreset = p.id; cur.Snapshot(p); }
             if (cur.Active == null) cur.activePreset = cur.presets[0].id;
             return cur;

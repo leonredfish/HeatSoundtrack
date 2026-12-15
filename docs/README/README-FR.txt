@@ -33,6 +33,8 @@ CE QU'IL FAIT
     (scanne un code QR avec l’app du téléphone ou colle un cookie). La qualité est celle que le compte permet
     (sans perte, Hi-Res ou master). Sans connexion, les titres VIP arrivent seulement en 128k. Le cookie reste
     sur cet ordinateur (data\ne.json).
+  - Présentation du mod (menu) : titre, auteur, description, lien, version, pochette et jusqu’à quatre captures —
+    tout cela s’affiche dans le Mod Manager. Les champs vides gardent ce que le programme écrit ; la ligne « Built with … » se désactive.
   - Départ de course avec ta chanson : marque le drop — les plans de la cinématique et le compte à rebours 3-2-1 passent sur ta chanson, le drop tombe juste après le GO!. Le programme peut trouver le drop tout seul.
   - Sortie du garage : un drapeau sur l'onde — d'où joue la chanson quand tu sors du garage. Sans y toucher, le programme prend le passage le plus fort.
   - Volume de chaque chanson : 0–300 %, « Auto » et protection contre la saturation.

@@ -33,6 +33,8 @@ NE YAPAR
     (telefondaki uygulamayla QR kodu tara ya da cookie yapıştır). Kalite hesabın izin verdiği kadar (kayıpsız,
     Hi-Res veya master). Giriş yapılmazsa VIP şarkılar yalnızca 128k gelir. Cookie bu bilgisayarda kalır
     (data\ne.json).
+  - Mod sunumu (menü): kendi başlığın, yazarın, açıklaman, bağlantın, sürümün, kapağın ve en fazla dört ekran görüntün —
+    hepsi Mod Manager'da görünür. Boş alanlar programın yazdığı gibi kalır; «Built with …» satırı kapatılabilir.
   - Kendi şarkınla yarış başlangıcı: drop'u işaretle — ara sahnenin kareleri ve 3-2-1 geri sayımı şarkının üstünde akar, drop GO!'dan hemen sonra patlar. Drop'u program kendisi de bulabilir.
   - Garajdan çıkış: dalgada bir bayrak — garajdan çıkarken şarkının nereden çalacağı. Dokunmazsan program en yüksek yeri alır.
   - Her şarkının sesi: %0–300, “Otomatik” ve aşırı yük koruması.
