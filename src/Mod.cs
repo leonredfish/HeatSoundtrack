@@ -65,10 +65,12 @@ static class Mod
     // what actually goes into the mod: the user's text or the automatic one, plus the signature line
     public static string Description(ModInfo m, string auto)
     {
-        string d = m.customDesc && !string.IsNullOrEmpty(m.desc) ? m.desc : auto;
-        d = Clean(d);
-        if (d.Length > DescMax) d = d.Substring(0, DescMax).TrimEnd();
-        if (m.sign) d = (d == "" ? "" : d + "\n\n") + Signature();
+        bool own = m.customDesc && !string.IsNullOrEmpty(m.desc);
+        string d = Clean(own ? m.desc : auto);
+        // DescMax guards what the user types. The automatic description is ours and can be longer than that
+        // (a full list of 50 song names is over 2 000 chars) — cutting it would drop the tracks and the thanks line.
+        if (own && d.Length > DescMax) d = d.Substring(0, DescMax).TrimEnd();
+        if (m.sign) d = (d == "" ? "" : d + "\n" + "\n") + Signature();
         return Ascii(d);
     }
 
