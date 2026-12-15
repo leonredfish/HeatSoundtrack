@@ -316,6 +316,38 @@ static class Ui
     // ---------- состояние для окна ----------
     // размер файла ключа Frosty (-1 — нет Mod Manager / файла); ключ короче 16 Б — битый (песочница Unbound 1.0.6: файл 5 Б), Worker все равно не загрузит игру
     static long KeyLen(string fmm) { if (fmm == null) return -1; try { var f = new FileInfo(Find.KeyPath(fmm)); return f.Exists ? f.Length : -1; } catch { return -1; } }
+    // the description the program writes when the user has none of their own — the same shape the worker builds.
+    // The worker adds the UNITE sentence from what it actually replaced; here it is left out, so the preview can
+    // differ from the written text in that one sentence only.
+    static string AutoDesc()
+    {
+        var st = Settings.Get();
+        int g = 0, cd = 0, cn = 0, rd = 0, rn = 0;
+        var tj = App.ReadJson<Dictionary<string, object>>(Path.Combine(App.UiDir, "tracks.json"));
+        if (tj != null && tj.ContainsKey("tracks"))
+            foreach (Dictionary<string, object> t in (System.Collections.ArrayList)tj["tracks"])
+            {
+                string slot = (string)t["slot"], ctx = t.ContainsKey("ctx") ? (t["ctx"] as string) ?? "" : "";
+                bool[] on; if (!st.choice.TryGetValue(slot, out on) || on == null || on.Length < 1) on = new[] { true };
+                if (!on[0]) continue;
+                if (ctx == "garage") g++; else if (ctx == "cityDay") cd++; else if (ctx == "cityNight") cn++;
+                else if (ctx == "raceDay") rd++; else if (ctx == "raceNight") rn++;
+            }
+        var mine = Music.Ordered(st.songs.Where(x => !x.draft && x.Any()));
+        foreach (var x in mine) { if (x.garage) g++; if (x.cityDay) cd++; if (x.cityNight) cn++; if (x.raceDay) rd++; if (x.raceNight) rn++; }
+        return Mod.AutoDescription(st.Active == null ? null : st.Active.name,
+            string.Join(", ", mine.Select(x => x.artist + " - " + x.title)), g, cd, cn, rd, rn, st.muteVo, "");
+    }
+
+    // the raw body of a request (a PNG from the window), a hard cap so a bad request cannot eat memory
+    static byte[] ReadBody(Req r)
+    {
+        if (r.Length <= 8 || r.Length > Mod.ImageMax) throw new UserError("badImage");
+        var b = new byte[r.Length]; int o = 0;
+        while (o < b.Length) { int n = r.Body.Read(b, o, b.Length - o); if (n <= 0) break; o += n; }
+        return b;
+    }
+
     static Dictionary<string, object> State()
     {
         var st = Settings.Get();
@@ -347,7 +379,7 @@ static class Ui
             { "unite", st.unite }, { "fmmVer", Find.FmmVersion(fmm) }, { "fmmOld", Find.FmmOld(fmm) },   // 02.12: режим «Совместимо с UNITE» (FMM 1.0.6.x — всегда)
             { "game", game }, { "fmm", fmm }, { "key", KeyLen(fmm) >= 16 }, { "keyBad", KeyLen(fmm) >= 0 && KeyLen(fmm) < 16 ? Find.KeyPath(fmm) : null },   // 24.11: ключ 5 Б — «битый», не «Frosty не настроен»
             { "ready", ready }, { "stale", stale }, { "tracks", tracks }, { "bg", bg },
-            { "songs", Music.Ordered(st.songs.Where(s => !s.draft)).Select(SongView).ToList() },
+            { "songs", Music.Ordered(st.songs.Where(s => !s.draft)).Select(SongView).ToList() }, { "mod", Mod.View(AutoDesc()) },
             { "job", job == null ? null : job.View() }, { "lastBuild", st.lastBuild }, { "view", st.view },
             { "presets", st.presets.Select(p => new Dictionary<string, object> { { "id", p.id }, { "name", p.name } }).ToList() }, { "active", st.activePreset } };
     }
@@ -1024,6 +1056,47 @@ static class Ui
                     ? ((System.Collections.IEnumerable)idv).Cast<object>().Select(x => x as string).ToList() : null;
                 w.Json(Space.Clean(what, ids)); return;
             }
+            case "/api/mod/get":
+            {
+                // what a build would put into the mod: the user's text or the automatic one, cover, screenshots.
+                // The body is read out even though it is not used: leaving it unread makes the server close the
+                // connection under the client.
+                r.JsonBody(); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/set":
+            {
+                // title / author / link / desc / customDesc / sign — empty means "use the default"
+                Mod.Set(r.JsonBody()); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/icon":
+            {
+                // raw PNG body (the window crops and scales it to 128×128); Frosty refuses a bigger icon
+                Mod.SaveIcon(ReadBody(r)); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/icon/del":
+            {
+                r.JsonBody(); Mod.DelIcon(); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/shot":
+            {
+                // raw PNG body; ?i=0…3 — the slot, without it the first free one. Mod Manager has exactly four
+                byte[] png = ReadBody(r);   // read first: a throw before the body is drained resets the client's connection
+                string si = r.Q["i"]; int i;
+                if (si != null && int.TryParse(si, out i)) { if (i < 0 || i >= Mod.ShotSlots) throw new UserError("modShotCount", Mod.ShotSlots.ToString()); }
+                else { i = Mod.ShotCount; if (i >= Mod.ShotSlots) throw new UserError("modShotCount", Mod.ShotSlots.ToString()); }
+                Mod.SaveShot(png, i); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/shot/del":
+            {
+                r.JsonBody();
+                int i; if (!int.TryParse(r.Q["i"], out i)) throw new UserError("modShotIndex", r.Q["i"]);
+                Mod.DelShot(i); w.Json(Mod.View(AutoDesc())); return;
+            }
+            case "/api/mod/reset":
+            {
+                // back to what the program wrote before any of this existed (drops the cover and the screenshots)
+                r.JsonBody(); Mod.Reset(); w.Json(Mod.View(AutoDesc())); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();
@@ -1037,7 +1110,8 @@ static class Ui
                     { "game", st.gamePath }, { "fmm", st.fmmPath }, { "fingerprint", Find.Fingerprint(st.gamePath) },
                     { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "muteVo", st.muteVo },
                     { "unite", st.unite || Find.FmmOld(st.fmmPath) }, { "lang", st.lang },   // 02.12: FMM 1.0.6.x (UNITE) — только замена треков игры, мод v5; язык окна — его озвучку в чужие слоты последней
-                    { "out", Path.Combine(Find.ModsDir(st.fmmPath), "HeatSoundtrack.fbmod") } }).View());
+                    { "mod", Mod.Job() },
+                    { "out", Path.Combine(Find.ModsDir(st.fmmPath), Mod.FileName(Mod.TitleOf(st.mod))) } }).View());
                 return;
             }
             case "/api/open":

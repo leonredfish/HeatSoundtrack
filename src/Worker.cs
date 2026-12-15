@@ -397,15 +397,29 @@ static class Worker
 
         // 5) мод
         Say("STEP writeMod");
+        // the mod's own presentation: the window may set the title, author, link, version, description, icon and screenshots
+        var mi = job.ContainsKey("mod") ? job["mod"] as Dictionary<string, object> : null;
         var ms = new Frosty.Core.Mod.ModSettings();
-        ms.Title = job.ContainsKey("title") ? (string)job["title"] : "Heat Soundtrack"; ms.Author = "Kitivski + Claude"; ms.Category = "Audio"; ms.Version = App.Version;
-        ms.Description = (job.ContainsKey("preset") ? "Profile: " + Clean((string)job["preset"]) + ". " : "") + (songs.Count > 0 ? "Own songs: " + string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title))) + ". " : "")
-            + "Tracks: garage " + on["garage"] + ", city day " + on["cityDay"] + ", city night " + on["cityNight"] + ", race day " + on["raceDay"] + ", race night " + on["raceNight"]
-            + (voLangs > 0 ? ". In-drive chatter (Ana, crew, hints) and menu narrator muted, cutscenes untouched" : "")
-            + (unite ? ". UNITE / Frosty Mod Manager 1.0.6.x mode: own songs replace " + songWaves.Count + " game tracks" + (uniteBaseFile != null ? ", music lists built on " + Clean(uniteBaseFile) + " - place this mod BELOW it" : "") + (hijUsed.Count > 0 && !muteAll ? "; in-drive chatter muted in: " + string.Join(", ", hijUsed) : "")
-                + (uniteWhere.Count > 0 ? "; own songs also in: " + string.Join(", ", uniteWhere) : "") : "")
-            + ". Made with Heat Soundtrack (fan-made, not affiliated with EA).";
-        ms.Icon = ModIcon();
+        ms.Title = Mod.Ascii(Or(MS(mi, "title"), Mod.DefaultTitle));
+        ms.Author = Mod.Ascii(Or(MS(mi, "author"), Mod.DefaultAuthor));
+        ms.Category = "Audio"; ms.Version = Mod.Ascii(Or(MS(mi, "version"), App.Version));
+        ms.Link = Mod.Ascii(Or(MS(mi, "link"), Mod.DefaultLink));
+        string uniteExtra = (unite ? ". UNITE / Frosty Mod Manager 1.0.6.x mode: own songs replace " + songWaves.Count + " game tracks"
+            + (uniteBaseFile != null ? ", music lists built on " + Clean(uniteBaseFile) + " - place this mod BELOW it" : "")
+            + (hijUsed.Count > 0 && !muteAll ? "; in-drive chatter muted in: " + string.Join(", ", hijUsed) : "")
+            + (uniteWhere.Count > 0 ? "; own songs also in: " + string.Join(", ", uniteWhere) : "") : "");
+        string autoDesc = Mod.AutoDescription(job.ContainsKey("preset") ? Clean((string)job["preset"]) : null,
+            songs.Count > 0 ? string.Join(", ", songs.Select(x => Clean(x.artist) + " - " + Clean(x.title))) : null,
+            on["garage"], on["cityDay"], on["cityNight"], on["raceDay"], on["raceNight"], voLangs > 0, uniteExtra);
+        var mw = new ModInfo { customDesc = MB(mi, "customDesc", false), desc = MS(mi, "desc"), sign = MB(mi, "sign", true) };
+        ms.Description = Mod.Description(mw, autoDesc);
+        ms.Icon = ModIcon(mi);
+        var shots = Mod.Shots();
+        for (int i = 0; i < shots.Count && i < Mod.ShotSlots; i++)
+            try { ms.SetScreenshot(i, File.ReadAllBytes(shots[i])); }
+            catch (Exception e) { App.Log("mod screenshot " + shots[i] + ": " + e.Message); }   // a broken picture must not fail the build
+        App.Log("mod: title \"" + ms.Title + "\", version \"" + ms.Version + "\", description " + ms.Description.Length + " chars ("
+            + (mw.customDesc ? "own" : "auto") + (mw.sign ? " + signature" : "") + "), icon " + (MS(mi, "icon") != null ? "own" : "built-in") + ", screenshots " + shots.Count);
         Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json"));
         Frosty.Core.App.SelectedProfile = App.Profile;
         if (Frosty.Core.App.PluginManager == null) Frosty.Core.App.PluginManager = new Frosty.Core.PluginManager(new Lg(), (Frosty.Core.PluginManagerType)0);
@@ -1341,8 +1355,17 @@ static class Worker
 
     static uint BE32(byte[] b, int o) { return (uint)(b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3]); }
 
-    static byte[] ModIcon()
+    static string MS(Dictionary<string, object> d, string k) { object v; return d != null && d.TryGetValue(k, out v) ? v as string : null; }
+    static bool MB(Dictionary<string, object> d, string k, bool def) { object v; return d != null && d.TryGetValue(k, out v) && v is bool ? (bool)v : def; }
+    static string Or(string v, string def) { return string.IsNullOrEmpty(v) ? def : v; }
+
+    static byte[] ModIcon(Dictionary<string, object> mi)
     {
+        string custom = MS(mi, "icon");
+        if (custom != null && File.Exists(custom))
+        {
+            try { return File.ReadAllBytes(custom); } catch (Exception e) { App.Log("mod icon: " + e.Message); }
+        }
         string p = Path.Combine(App.WebDir, "img", "modicon.png");
         if (File.Exists(p)) return File.ReadAllBytes(p);
         using (var bmp = new Bitmap(64, 64))
