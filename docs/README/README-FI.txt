@@ -33,6 +33,8 @@ MITÄ SE TEKEE
     (skannaa QR-koodi puhelimen sovelluksella tai liitä eväste). Laatu on se, mihin tili pystyy (häviötön,
     Hi-Res tai master). Ilman kirjautumista VIP-biisit tulevat vain 128k-laadulla. Eväste pysyy tällä koneella
     (data\ne.json).
+  - Modin esittely (valikko): oma nimi, tekijä, kuvaus, linkki, versio, kansi ja enintään neljä kuvakaappausta —
+    kaikki näkyvät Mod Managerissa. Tyhjät kentät jäävät sellaiseksi kuin ohjelma kirjoittaa; ”Built with …” -rivin voi poistaa.
   - Kisan lähtö omalla biisillä: merkitse drop — välivideon kuvat ja lähtölaskenta 3-2-1 soivat biisisi päällä, ja drop iskee heti GO!:n jälkeen. Ohjelma osaa etsiä dropin itsekin.
   - Tallista lähtö: lippu aallossa — mistä kohdasta biisi soi, kun ajat ulos tallista. Jos et koske, ohjelma ottaa kovimman kohdan.
   - Jokaisen biisin äänenvoimakkuus: 0–300 %, ”Auto” ja ylikuormitussuoja.

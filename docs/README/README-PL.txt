@@ -33,6 +33,8 @@ CO ROBI
     (zeskanuj kod QR aplikacją w telefonie albo wklej cookie). Jakość taka, na jaką pozwala konto (bezstratna,
     Hi-Res albo master). Bez logowania utwory VIP przychodzą tylko jako 128k. Cookie zostaje na tym komputerze
     (data\ne.json).
+  - Prezentacja moda (menu): własny tytuł, autor, opis, link, wersja, okładka i do czterech zrzutów ekranu —
+    wszystko to widać w Mod Managerze. Puste pola zostają takie, jak pisze program; wiersz „Built with …” można wyłączyć.
   - Start wyścigu z własną piosenką: zaznacz drop — ujęcia przerywnika i odliczanie 3-2-1 polecą pod twoją piosenkę, drop uderzy tuż po GO!. Drop program może znaleźć sam.
   - Wyjazd z garażu: flaga na fali — skąd gra piosenka, gdy wyjeżdżasz z garażu. Nie ruszasz — program bierze najgłośniejsze miejsce.
   - Głośność każdej piosenki: 0–300 %, „Auto” i ochrona przed przesterowaniem.

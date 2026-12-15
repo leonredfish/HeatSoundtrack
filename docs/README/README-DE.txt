@@ -33,6 +33,8 @@ WAS ES MACHT
     (QR-Code mit der Handy-App scannen oder ein Cookie einfügen). Die Qualität ist, was das Konto erlaubt
     (verlustfrei, Hi-Res oder Master). Ohne Anmeldung kommen VIP-Songs nur als 128k. Das Anmelde-Cookie bleibt
     auf diesem Rechner (data\ne.json).
+  - Mod-Darstellung (Menü): eigener Titel, Autor, Beschreibung, Link, Version, Cover und bis zu vier Screenshots —
+    alles davon zeigt der Mod Manager. Leere Felder bleiben, wie das Programm sie schreibt; die Zeile „Built with …“ lässt sich abschalten.
   - Rennstart mit deinem Song: markiere den Drop — die Bilder der Zwischensequenz und der Countdown 3-2-1 laufen über deinen Song, der Drop knallt direkt nach GO!. Den Drop kann das Programm auch selbst finden.
   - Garagenausfahrt: eine Flagge auf der Welle — ab da läuft der Song, wenn du aus der Garage fährst. Nicht angefasst — das Programm nimmt die lauteste Stelle.
   - Lautstärke jedes Songs: 0–300 %, „Auto“ und Übersteuerungsschutz.

@@ -33,6 +33,8 @@ O QUE FAZ
     (escaneie um código QR com o app do celular ou cole um cookie). A qualidade é a que a conta permitir
     (sem perdas, Hi-Res ou master). Sem login, músicas VIP vêm só em 128k. O cookie fica neste computador
     (data\ne.json).
+  - Apresentação do mod (menu): título, autor, descrição, link, versão, capa e até quatro capturas —
+    tudo isso aparece no Mod Manager. Campos vazios ficam como o programa escreve; a linha «Built with …» pode ser desligada.
   - Largada com música sua: marque o drop — os quadros da cena e a contagem 3-2-1 tocam sobre a sua música, e o drop bate logo depois do GO!. O programa pode achar o drop sozinho.
   - Saída da garagem: uma bandeira na onda — de onde a música toca quando você sai da garagem. Se não mexer, o programa pega a parte mais alta.
   - Volume de cada música: 0–300 %, “Auto” e proteção contra saturação.
