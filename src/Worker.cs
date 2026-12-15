@@ -436,7 +436,7 @@ static class Worker
         try { File.Copy(tmp, part, true); if (File.Exists(outPath)) File.Replace(part, outPath, null); else File.Move(part, outPath); }
         catch (IOException e) { App.Log("copy mod: " + e.Message); try { File.Delete(part); } catch { } throw new UserError("modLocked", outPath); }
         File.Delete(tmp);
-        var res = new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "songs", own } };
+        var res = new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "songs", own }, { "title", ms.Title }, { "file", Path.GetFileName(outPath) } };
         if (unite) { res["unite"] = true; res["replaced"] = songWaves.Count; res["voMuted"] = muteAll ? "" : string.Join(", ", hijUsed); res["uniteBase"] = uniteBaseFile; }
         foreach (var c in CTX) res[c.Key] = on[c.Key];
         Say("OK " + App.Json.Serialize(res));

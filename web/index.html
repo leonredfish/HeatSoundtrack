@@ -717,6 +717,7 @@ html.no-anim .part.r.flash, html.no-anim .wave.gflash { animation: none; box-sha
       <li data-f="off"><span class="item"><span data-i18n="off"></span><span class="cnt" id="c-off"></span></span><div class="sub" data-i18n="offSub"></div></li>
       <li data-f="mute"><span class="item"><span data-i18n="mute"></span><span class="chk" id="c-mute" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span></span><div class="sub" data-i18n="muteSub"></div></li>
       <li data-f="unite"><span class="item"><span data-i18n="unite"></span><span class="chk" id="c-unite" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span></span><div class="sub" id="uniteSub"></div></li>
+      <li data-f="modpres"><span class="item" data-i18n="modBtn"></span><div class="sub" data-i18n="modSub"></div></li>
       <li data-f="build"><span class="item" data-i18n="build"></span><span class="new">MOD</span><div class="sub" data-i18n="buildSub"></div></li>
     </ul>
     <div class="stats" id="stats"></div>
@@ -1721,6 +1722,7 @@ async function toggleMute() {
   try { await api("/api/mutevo", { on: v }); S.muteVo = v; muteMark(); } catch (e) { await showError(e); }
 }
 function pickMenu(li) {
+  if (li.dataset.f === "modpres") { modAsk(); return; }
   if (li.dataset.f === "build") { build(); return; }
   if (li.dataset.f === "mute") { toggleMute(); return; }
   if (li.dataset.f === "unite") { toggleUnite(); return; }
@@ -1819,6 +1821,139 @@ $("cleanBtn").onclick = async () => {
 $("logBtn").onclick = () => api("/api/open", { what: "log" }).catch(() => {});
 
 // ---------- сборка ----------
+const setHtml = (el, html) => { el.innerHTML = html; };
+const MP = {
+  row: "margin:10px 0",
+  lbl: "display:block;font-size:12px;opacity:.75;margin-bottom:4px",
+  inp: "width:100%;box-sizing:border-box",
+  box: "position:relative;width:128px;height:128px;border:1px dashed rgba(255,255,255,.35);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:26px;opacity:.95",
+  slots: "display:grid;grid-template-columns:repeat(4,1fr);gap:8px",
+  slot: "position:relative;aspect-ratio:16/9;border:1px dashed rgba(255,255,255,.35);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:22px",
+  x: "position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;background:rgba(0,0,0,.7);color:#fff;line-height:20px;font-size:12px;padding:0",
+  img: "width:100%;height:100%;object-fit:cover"
+};
+// the program caps the two pictures Frosty caps: the icon is 128×128 (centre-cropped square), a screenshot
+// fits into 1920×1080 — 4 × 5 MB originals would double the size of the mod
+function pngScaled(im, maxW, maxH, square) {
+  const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height;
+  let w, h, sx = 0, sy = 0, sw = nw, sh = nh;
+  if (square) { sw = sh = Math.min(nw, nh); sx = (nw - sw) / 2; sy = (nh - sh) / 2; w = h = maxW; }
+  else { const k = Math.min(1, Math.min(maxW / nw, maxH / nh)); w = Math.max(1, Math.round(nw * k)); h = Math.max(1, Math.round(nh * k)); }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  c.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+  return new Promise(ok => c.toBlob(ok, "image/png"));
+}
+const loadPic = f => new Promise((ok, no) => {
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { URL.revokeObjectURL(u); ok(im); };
+  im.onerror = () => { URL.revokeObjectURL(u); no({ key: "badImage" }); };
+  im.src = u;
+});
+
+async function modAsk() {
+  let v;
+  try { v = await api("/api/mod/get", {}); } catch (e) { return showError(e); }
+  const d = v.defaults;
+  const slotOf = u => { const m = /shot(\d+)\.png/.exec(u || ""); return m ? +m[1] : 0; };
+  const fromView = x => ({ title: x.title, author: x.author, link: x.link, version: x.version, desc: x.desc, customDesc: x.customDesc,
+                           sign: x.sign, icon: x.icon, shots: (x.shots || []).map(u => ({ i: slotOf(u), url: u })) });
+  let st = fromView(v), box = null, want = null;   // want: "icon" or "shot" — who the file picker is for
+  let readDesc = null;                             // set in onOpen: the description as it stands in the field right now
+
+  const paint = () => {
+    if (!box) return;
+    setHtml(box.querySelector("[data-icon]"), st.icon
+      ? `<img src="${esc(st.icon)}" alt="" style="${MP.img}"><button data-iconrm style="${MP.x}">✕</button>`
+      : "<span>+</span>");
+    const slots = st.shots.map(s => `<div data-slot="${s.i}" style="${MP.slot}">`
+      + `<img src="${esc(s.url)}" alt="" style="${MP.img}">`
+      + `<button data-shotdel="${s.i}" style="${MP.x}">✕</button></div>`);
+    if (st.shots.length < 4) slots.push(`<div data-slot="-1" style="${MP.slot}"><span>+</span></div>`);
+    setHtml(box.querySelector("[data-shots]"), slots.join(""));
+  };
+
+  const html = `<p>${t("modHtml")}</p>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modTitleT"))}</label><input data-t="title" style="${MP.inp}" maxlength="60" value="${esc(st.title || "")}" placeholder="${esc(d.title)}"></div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modAuthorT"))}</label><input data-t="author" style="${MP.inp}" maxlength="60" value="${esc(st.author || "")}" placeholder="${esc(d.author)}"></div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modLinkT"))}</label><input data-t="link" style="${MP.inp}" maxlength="200" value="${esc(st.link || "")}" placeholder="${esc(d.link)}"></div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modVersionT"))}</label><input data-t="version" style="${MP.inp}" maxlength="20" value="${esc(st.version || "")}" placeholder="${esc(d.version)}"></div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modDescT"))}</label>`
+    + `<textarea data-t="desc" rows="7" spellcheck="false" style="${MP.inp}">${esc(st.customDesc ? (st.desc || "") : d.desc)}</textarea>`
+    + `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button data-auto>${esc(t("modDescAuto"))}</button><span data-descst class="fp-st"></span></div>`
+    + `<div class="fp-st" style="margin-top:4px">${esc(t("modAscii"))}</div></div>`
+    + `<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px"><input type="checkbox" data-t="sign"${st.sign ? " checked" : ""} style="margin-top:2px"><span>${t("modSignT")}</span></label>`
+    + `<div class="fp-st">${esc(d.sign)}</div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modIconT"))}</label>`
+    + `<div data-icon style="${MP.box}"></div><div class="fp-st" style="margin-top:4px">${esc(t("modIconHint"))}</div></div>`
+    + `<div style="${MP.row}"><label style="${MP.lbl}">${esc(t("modShotsT"))}</label>`
+    + `<div data-shots style="${MP.slots}"></div><div class="fp-st" style="margin-top:4px">${esc(t("modShotsHint"))}</div></div>`
+    + `<input type="file" data-file hidden accept="image/png,image/jpeg,image/webp,image/bmp">`;
+
+  const ok = await askYesNo({
+    title: t("modT"), tall: true, yes: t("save"), no: t("cancel"), cls: "dlg-mod", html,
+    onOpen: (b, done) => {
+      box = b;
+      const f = k => b.querySelector(`[data-t="${k}"]`);
+      ["title", "author", "link", "version"].forEach(k => { const e = f(k); e.oninput = () => { st[k] = e.value; }; });
+      const ta = f("desc"), dst = b.querySelector("[data-descst]");
+      const descSt = () => {
+        dst.textContent = st.customDesc ? t("modDescOwn") : t("modDescAutoOn");
+        dst.className = "fp-st" + (st.customDesc ? "" : " no");
+      };
+      ta.oninput = () => {
+        st.desc = ta.value;
+        st.customDesc = ta.value.trim() !== "" && ta.value.trim() !== d.desc.trim();   // equal to the automatic one = still automatic
+        descSt();
+      };
+      b.querySelector("[data-auto]").onclick = e => {
+        e.preventDefault();
+        ta.value = d.desc; st.desc = d.desc; st.customDesc = false; descSt();
+      };
+      f("sign").onchange = e => { st.sign = e.target.checked; };
+
+      const file = b.querySelector("[data-file]");
+      file.onchange = async e => {
+        const pf = e.target.files[0]; e.target.value = "";
+        if (!pf) return;
+        const what = want; want = null;
+        try {
+          const im = await loadPic(pf);
+          const blob = what === "icon" ? await pngScaled(im, 128, 128, true) : await pngScaled(im, 1920, 1080, false);
+          st = fromView(await api(what === "icon" ? "/api/mod/icon" : "/api/mod/shot", blob, true));
+          paint();
+        } catch (err) { showError(err); }
+      };
+      b.addEventListener("click", e => {
+        if (e.target.closest("[data-iconrm]")) {
+          e.preventDefault();
+          api("/api/mod/icon/del", {}).then(x => { st = fromView(x); paint(); }).catch(showError);
+          return;
+        }
+        if (e.target.closest("[data-icon]")) { want = "icon"; file.click(); return; }
+        const del = e.target.closest("[data-shotdel]");
+        if (del) {
+          e.preventDefault();
+          api("/api/mod/shot/del?i=" + encodeURIComponent(del.dataset.shotdel), {}).then(x => { st = fromView(x); paint(); }).catch(showError);
+          return;
+        }
+        if (e.target.closest("[data-slot]")) { want = "shot"; file.click(); }
+      });
+      readDesc = () => ta.value;   // the save reads the field itself: an event that never fired must not decide
+      descSt(); paint();
+    }
+  });
+  if (!ok) return;
+  // what the field holds is what gets saved: the same text as the automatic one means "keep it automatic",
+  // anything else is the user's own — even if no input event ever reached the handler
+  const text = readDesc ? readDesc() : (st.customDesc ? (st.desc || "") : d.desc);
+  const customDesc = text.trim() !== "" && text.trim() !== d.desc.trim();
+  try {
+    await api("/api/mod/set", { title: st.title || "", author: st.author || "", link: st.link || "", version: st.version || "",
+                                desc: customDesc ? text : "", customDesc, sign: st.sign });
+    note(esc(t("modSaved")));
+  } catch (e) { showError(e); }
+}
+
 async function build() {
   if (rp.open) return;
   // место, где ничего не включено (ни треков игры, ни своих), сборка вернет треки игры (Worker.Build: пустой список ломает музыку) — сказать заранее
@@ -1845,7 +1980,7 @@ async function build() {
       const res = runJob.result || {};
       // сколько треков в каждом месте после сборки (треки игры + свои; пустое место — треки игры назад) — перед строкой с путем
       const cnt = `<p>${t("builtCnt")} ` + CTX.map(c => `${esc(ctxName(c))} <b>${res[c] ?? "?"}</b>`).join(" · ") + ` · ${esc(t("secMine"))} <b>${res.songs ?? 0}</b></p>`;
-      let html = t("builtHtml", { path: esc(res.path || "") }); const k = html.lastIndexOf("<p><small>");
+      let html = t("builtHtml", { path: esc(res.path || ""), n: esc(res.title || "Heat Soundtrack"), f: esc(res.file || "Heat Soundtrack.fbmod") }); const k = html.lastIndexOf("<p><small>");
       // 02.12 режим UNITE: сколько треков игры заняли свои песни и чья озвучка в езде теперь молчит
       const VO = { jp: "日本語", it: "Italiano", pl: "Polski", fr: "Français", de: "Deutsch", es: "Español", ru: "Русский" };
       const un = res.unite ? `<p>${t("uniteBuilt", { n: res.replaced ?? 0, vo: esc((res.voMuted || "").split(", ").filter(Boolean).map(x => VO[x] || x).join(", ") || "—") })}</p>` : "";
