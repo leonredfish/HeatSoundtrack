@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0.1.1-redfish
+﻿HEAT SOUNDTRACK  v1.0.1.2-redfish
 Need for Speed Heat oyununda kendi şarkıların — oyunun parçalarının yanında, yeni parçalar olarak.
 Kitivski + Claude tarafından yapılmış ücretsiz bir hayran aracı. Electronic Arts veya Ghost Games ile bağlantılı DEĞİLDİR.
 

@@ -4,11 +4,11 @@
 # --- выпуск. released = no -> на первом экране «Скоро» вместо «Скачать», раздела «Что нового» нет.
 #     Выпускаем: released = yes, дата в versions, проверить version / size. ---
 released = yes
-version = 1.0.1.1-redfish
+version = 1.0.1.2-redfish
 size = 38.1
 
 # --- «Что нового»: версии сверху вниз, через ; (версия дата). Текст каждой — в teksty\*.txt, ключ «log 1.0» ---
-versions = 1.0.1.1-redfish 2026-12-13; 1.0.1 2026-12-02; 1.0 2026-11-21
+versions = 1.0.1.2-redfish 2026-12-18; 1.0.1.1-redfish 2026-12-13; 1.0.1 2026-12-02; 1.0 2026-11-21
 
 # --- ссылки ---
 download = https://github.com/leonredfish/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip
